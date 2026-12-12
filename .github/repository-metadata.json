@@ -1,5 +1,5 @@
 {
-  "description": "Standalone skills for Claude Code and Codex: product discovery, architecture, implementation, technical foundations, reviews and delivery, with explicit scope and verification.",
+  "description": "Standalone skills for Claude Code and Codex to plan features, implement fixes, review code, verify deployments and investigate incidents.",
   "homepage": "https://levnikolaevich.com/projects/claude-code-skills",
   "topics": [
     "agent-skills",

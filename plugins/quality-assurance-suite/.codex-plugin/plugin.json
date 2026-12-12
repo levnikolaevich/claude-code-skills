@@ -1,7 +1,7 @@
 {
   "name": "quality-assurance-suite",
   "version": "1.0.1",
-  "description": "Find gaps that could break a release, mislead a maintainer, or make a passing test meaningless.",
+  "description": "Review changes, audit code, data access, architecture or documentation, and build acceptance tests.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Quality Assurance Suite",
-    "shortDescription": "Verify delivery and quality",
-    "longDescription": "Find gaps that could break a release, mislead a maintainer, or make a passing test meaningless.",
+    "shortDescription": "Review changes and tests",
+    "longDescription": "Review changes, audit code, data access, architecture or documentation, and build acceptance tests.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -29,7 +29,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Verify this delivery against its acceptance criteria."
+      "Review this diff for regressions and missing acceptance evidence. Leave the code unchanged."
     ]
   }
 }

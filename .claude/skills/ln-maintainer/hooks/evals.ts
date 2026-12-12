@@ -6,6 +6,7 @@ export type EvalResult = {
   score: number | null
   isFailing: boolean
   failedGraders: string[]
+  scope: string
   provenance: Record<string, string> | undefined
   source: string
   hostModel: string
@@ -60,6 +61,7 @@ export function readResults(document: any, provenanceDocument: any, source: stri
       score,
       isFailing: score === null || score < threshold || runs.some(run => typeof run.error === 'string' && run.error !== ''),
       failedGraders: failedGraders(runs),
+      scope: document.catalogScope ?? 'plugin',
       provenance: (isClaude ? provenanceDocument?.cases?.[one.name]?.files : one.provenance?.files) ?? undefined,
       source,
       hostModel: `${isClaude ? 'claude' : document.host ?? '?'} ${document.model || 'default'}`,
@@ -77,12 +79,12 @@ export function mergeLatest(into: Map<string, EvalResult>, from: Map<string, Eva
   }
 }
 
-export function toRows(cases: EvalCase[], results: Map<string, EvalResult>, hashes: Map<string, string>): EvalRow[] {
+export function toRows(cases: EvalCase[], results: Map<string, EvalResult>, current: Set<string> | undefined): EvalRow[] {
   return cases.map(evalCase => {
     const result = results.get(evalCase.name)
     if (!result) return { ...evalCase, freshness: 'not-run', score: null, isFailing: false, failedGraders: [], source: '', hostModel: '' }
     const provenance = result.provenance
-    const freshness = !provenance ? 'unbound' : Object.entries(provenance).every(([path, hash]) => hashes.get(path) === hash) ? 'current' : 'stale'
+    const freshness = !provenance || !current ? 'unbound' : current.has(evalCase.name) ? 'current' : 'stale'
     return { ...evalCase, freshness, score: result.score, isFailing: result.isFailing, failedGraders: result.failedGraders, source: result.source, hostModel: result.hostModel }
   })
 }

@@ -14,7 +14,7 @@ Token efficiency means spending context on decisions and evidence that improve t
 
 The common contract is intentionally copied into each standalone skill. Extracting it into a shared runtime would save source bytes while breaking independent installation. README and the website serve discovery; they are not mandatory inputs to every skill run. Do not split a coherent mandatory checklist into references just to reduce its apparent size.
 
-Select context for the current question: use tool-side filtering, extraction, comparison, and summaries for mechanical processing. Preserve source locations, material exceptions, errors, and evidence completeness; smaller tool output must not conceal relevant findings. Conditional references retain each independent obligation and join completion accounting when loaded. The entrypoint must explicitly clear inapplicable items with a scope reason without requiring that reference to be read.
+Use tool-side filtering, comparison and summaries. Preserve source locations, material exceptions, errors and coverage. Apply the [template's conditional checklist rule](../SKILL_TEMPLATE.md#preservation-contract) to every reference.
 
 ## Verification
 
@@ -24,8 +24,6 @@ Check that every body obligation remains intact, that neighboring skills still r
 
 Choose local check scope using the [repository validation policy](../AGENTS.md#validation). Focused changes use affected skill and plugin validators; common contracts and distribution-wide changes need broader coverage. Reuse passing evidence only for matching state. These local scopes do not reduce mandatory CI coverage.
 
-Behavioral evaluation is separate: use the [isolated scenarios](behavioral-validation.md) to test task completion, misrouting, unnecessary work and side effects. Do not claim behavioral improvement from smaller descriptions alone.
+For each instruction, identify the decision it changes, the missed failure it prevents or the authority it protects. Compress generic advice before removing domain detail. Preserve standalone safeguards even when a particular user's global instructions also provide them. Test claims of improvement with [matched comparisons](behavioral-validation.md#measuring-skill-contribution).
 
-## Sources
-
-Checked on 2026-09-12: [OpenAI's Astra skill guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) explains precise discovery and contextual instruction loading; [Build skills](https://learn.chatgpt.com/docs/build-skills) describes skill packaging and progressive disclosure. Recheck when authoring guidance or host loading changes. The detailed checklist, self-check and five-field report are explicit repository requirements and remain authoritative here.
+See [template sources and local conventions](../SKILL_TEMPLATE.md#basis-and-local-conventions) for the guidance behind these tradeoffs.

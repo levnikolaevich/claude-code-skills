@@ -1,7 +1,7 @@
 {
   "name": "implementation-suite",
   "version": "1.1.0",
-  "description": "Fix the cause, reuse what already works, and keep changes focused on a verified outcome.",
+  "description": "Fix bugs, implement features, upgrade dependencies, optimize performance and enforce quality checks.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Implementation Suite",
-    "shortDescription": "Implement and improve systems",
-    "longDescription": "Fix the cause, reuse what already works, and keep changes focused on a verified outcome.",
+    "shortDescription": "Fix and improve code",
+    "longDescription": "Fix bugs, implement features, upgrade dependencies, optimize performance and enforce quality checks.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -29,7 +29,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Implement this scoped change."
+      "Fix this defect at its source, preserve existing behavior and verify the result."
     ]
   }
 }

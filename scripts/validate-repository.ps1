@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [string] $RepositoryRoot = (Split-Path -Parent $PSScriptRoot)
+    [string] $RepositoryRoot = (Split-Path -Parent $PSScriptRoot),
+    [switch] $SyncDerived
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,6 +34,12 @@ try {
     $claudeCatalog = Get-Content -LiteralPath ".claude-plugin/marketplace.json" -Raw | ConvertFrom-Json
     $codexCatalog = Get-Content -LiteralPath ".agents/plugins/marketplace.json" -Raw | ConvertFrom-Json
     $repositoryMetadata = Get-Content -LiteralPath '.github/repository-metadata.json' -Raw | ConvertFrom-Json
+    # Prepare projections in memory. Validation is read-only unless explicitly asked to sync.
+    $nl = "`n"
+    $updates = [ordered]@{}
+    $catalog = [Collections.Generic.List[string]]::new()
+    if ($SyncDerived) { $claudeCatalog.description = $repositoryMetadata.description }
+    Assert-Condition ($codexCatalog.name -ceq $claudeCatalog.name) 'Marketplace identifiers differ.'
     $claudeNames = @($claudeCatalog.plugins.name)
     $codexNames = @($codexCatalog.plugins.name)
     Assert-SequenceEqual $codexNames $claudeNames "Claude and Codex plugin names or order differ."
@@ -50,7 +57,6 @@ try {
     }
 
     $skillNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    $canonicalSkillPaths = [Collections.Generic.List[string]]::new()
     $skillMetadata = @{}
     $templatePath = Join-Path $repositoryRoot 'SKILL_TEMPLATE.md'
     Assert-Condition (Test-Path -LiteralPath $templatePath -PathType Leaf) 'Missing canonical SKILL_TEMPLATE.md.'
@@ -58,10 +64,12 @@ try {
     $contractPattern = '(?s)\*\*Execution contract:\*\*.*?(?=\n## Tool Routing)'
     $selfCheckPattern = '(?s)## Self-Check\n.*?(?=\n## Output Contract)'
     $reportPattern = '(?s)## Output Contract\n.*?(?=\*\*Skill-specific evidence:\*\*)'
-    $templateContract = [regex]::Match($templateText, $contractPattern)
-    $templateSelfCheck = [regex]::Match($templateText, $selfCheckPattern)
-    $templateReport = [regex]::Match($templateText, $reportPattern)
-    Assert-Condition ($templateContract.Success -and $templateSelfCheck.Success -and $templateReport.Success) 'Skill template is missing a common contract block.'
+    $commonBlocks = [ordered]@{}
+    foreach ($pattern in $contractPattern, $selfCheckPattern, $reportPattern) {
+        $matchesFound = [regex]::Matches($templateText, $pattern)
+        Assert-Condition ($matchesFound.Count -eq 1) 'Skill template must define each common contract block once.'
+        $commonBlocks[$pattern] = $matchesFound[0].Value
+    }
     $sharedRulePattern = '(?m)^- \[ \] \*\*(?<key>[^*]+):\*\*[^\n]*'
     $sharedRules = @{}
     foreach ($rule in [regex]::Matches($templateText, $sharedRulePattern)) {
@@ -89,6 +97,12 @@ try {
 
         $hostManifest = Get-Content -LiteralPath $hostManifestPath -Raw | ConvertFrom-Json
         Assert-Condition ($hostManifest.name -ceq $portableManifest.name) "Host and portable manifest names differ for $($entry.name)."
+        if ($SyncDerived) {
+            $entry.description = $hostManifest.description
+            $hostManifest.homepage = $repositoryMetadata.homepage
+            $hostManifest.interface.longDescription = $hostManifest.description
+            $updates[$hostManifestPath] = ($hostManifest | ConvertTo-Json -Depth 20) + $nl
+        }
         Assert-Condition ($hostManifest.homepage -ceq $repositoryMetadata.homepage) "Plugin homepage differs from repository metadata for $($entry.name)."
         Assert-Condition ($hostManifest.description -ceq $entry.description) "Manifest description differs for $($entry.name)."
         Assert-Condition ($hostManifest.version -cmatch '^\d+\.\d+\.\d+$') "Manifest version is not SemVer for $($entry.name)."
@@ -107,6 +121,7 @@ try {
         Assert-Condition ($null -ne $codexEntry) "Missing Codex catalog entry for $($entry.name)."
         Assert-Condition ($codexEntry.source.source -ceq 'local' -and $codexEntry.source.path -ceq $entry.source) "Codex and Claude source paths differ for $($entry.name)."
 
+        $catalog.Add("### $($interface.displayName)$nl$nl$($hostManifest.description)$nl$nl| Index | Skill | Purpose |$nl|---:|---|---|")
         $expectedLeadingIndex = [string]($pluginIndex + 1)
         $skillIds = [Collections.Generic.List[string]]::new()
         $skillsRoot = Join-Path $pluginRoot "skills"
@@ -114,23 +129,33 @@ try {
             $skillPath = Join-Path $skillDirectory.FullName "SKILL.md"
             Assert-Condition (Test-Path -LiteralPath $skillPath -PathType Leaf) "Missing SKILL.md in $($skillDirectory.Name)."
 
-            $lines = [IO.File]::ReadAllLines($skillPath)
+            $skillText = [IO.File]::ReadAllText($skillPath).Replace("`r`n", "`n")
+            foreach ($pattern in $commonBlocks.Keys) {
+                $block = [regex]::Matches($skillText, $pattern)
+                Assert-Condition ($block.Count -eq 1) "$skillPath must define each common block once."
+                if ($block[0].Value -cne $commonBlocks[$pattern]) {
+                    Assert-Condition $SyncDerived.IsPresent "$skillPath common contract, self-check, or report differs from SKILL_TEMPLATE.md."
+                    $skillText = $skillText.Remove($block[0].Index, $block[0].Length).Insert($block[0].Index, $commonBlocks[$pattern])
+                    $updates[$skillPath] = $skillText
+                }
+            }
+            $lines = $skillText.TrimEnd([char]10).Split([char]10)
             Assert-Condition ($lines.Count -le 200) "$($skillDirectory.Name) has $($lines.Count) lines; maximum is 200."
             Assert-Condition ($lines.Count -gt 3 -and $lines[0] -ceq '---' -and $lines[3] -ceq '---') "$($skillDirectory.Name) frontmatter must contain only name and description."
 
             $name = ($lines[1] -replace '^name:\s*', '').Trim('"')
             $description = ($lines[2] -replace '^description:\s*', '').Trim('"')
             Assert-Condition ($name -ceq $skillDirectory.Name) "Folder and frontmatter names differ for $($skillDirectory.Name)."
+            Assert-Condition ($lines[1] -cmatch '^name:\s+' -and $lines[2] -cmatch '^description:\s+' -and -not [string]::IsNullOrWhiteSpace($description)) "Missing name or description for $skillPath."
             Assert-Condition ($description.Length -le 200) "$name description exceeds 200 characters."
             Assert-Condition ($skillNames.Add($name)) "Duplicate skill name: $name."
             $nameMatch = [regex]::Match($name, '^ln-(\d)([1-9])-[a-z0-9-]+$')
             Assert-Condition $nameMatch.Success "Invalid indexed skill name: $name."
             Assert-Condition ($nameMatch.Groups[1].Value -ceq $expectedLeadingIndex) "$name is assigned to the wrong plugin family."
 
-            $skillText = [IO.File]::ReadAllText($skillPath).Replace("`r`n", "`n")
             $title = [regex]::Match($skillText, '(?m)^# (.+)$').Groups[1].Value
             Assert-Condition (-not [string]::IsNullOrWhiteSpace($title)) "Missing skill title: $name"
-            $skillMetadata[$name] = @{ Title = $title; Description = $description; Plugin = $entry.name }
+            $skillMetadata[$name] = @{ Plugin = $entry.name; Text = $skillText; Path = $skillPath }
             $workflow = [regex]::Match($skillText, '(?s)## Checklist\n(.*?)(?=\n## (?:Verdict|Self-Check))')
             Assert-Condition ($workflow.Success -and $workflow.Groups[1].Value -cmatch '(?m)^- \[ \] ') "$name has no domain checklist."
 
@@ -138,11 +163,6 @@ try {
             $contractPosition = $skillText.IndexOf('**Execution contract:**')
             $routingPosition = $skillText.IndexOf('## Tool Routing')
             Assert-Condition ($goalPosition -ge 0 -and $contractPosition -gt $goalPosition -and $routingPosition -gt $contractPosition) "$name must define Goal and Execution contract before Tool Routing."
-            $contractMatch = [regex]::Match($skillText, $contractPattern)
-            $selfCheckMatch = [regex]::Match($skillText, $selfCheckPattern)
-            $reportMatch = [regex]::Match($skillText, $reportPattern)
-            Assert-Condition ($contractMatch.Success -and $selfCheckMatch.Success -and $reportMatch.Success) "$name is missing the item-level contract, final self-check, or common report with skill-specific evidence."
-            Assert-Condition ($contractMatch.Value -ceq $templateContract.Value -and $selfCheckMatch.Value -ceq $templateSelfCheck.Value -and $reportMatch.Value -ceq $templateReport.Value) "$name common contract, self-check, or report differs from SKILL_TEMPLATE.md."
             $seenRules = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
             foreach ($rule in [regex]::Matches($skillText, $sharedRulePattern)) {
                 $key = $rule.Groups['key'].Value
@@ -165,13 +185,15 @@ try {
             Assert-Condition (-not $skillIds.Contains($skillId)) "Duplicate skill index: $skillId."
             $skillIds.Add($skillId)
             $relativeSkillPath = [IO.Path]::GetRelativePath($repositoryRoot, $skillPath).Replace('\', '/')
-            $canonicalSkillPaths.Add($relativeSkillPath)
+            $catalog.Add("| $skillId | [$title]($relativeSkillPath) | $description |")
         }
+        $catalog.Add('')
         Assert-Condition ($skillIds.Count -ge 1 -and $skillIds.Count -le 9) "Plugin must contain one to nine indexed skills: $($entry.name)."
     }
 
-    foreach ($path in $canonicalSkillPaths) {
-        $text = [IO.File]::ReadAllText((Join-Path $repositoryRoot $path))
+    foreach ($metadata in $skillMetadata.Values) {
+        $path = $metadata.Path
+        $text = $metadata.Text
         foreach ($reference in [regex]::Matches($text, '\bln-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\b')) {
             Assert-Condition ($skillNames.Contains($reference.Value)) "Unknown skill reference in ${path}: $($reference.Value)"
         }
@@ -193,7 +215,8 @@ try {
             Assert-Condition ((Test-Path -LiteralPath $promptPath -PathType Leaf) -and (Test-Path -LiteralPath $firedPath -PathType Leaf)) "Eval case $caseId needs prompt.md and graders/skill-fired.md."
             $prompt = [IO.File]::ReadAllText($promptPath).Replace("`r`n", "`n")
             $invoked = [regex]::Match($prompt, '(?s)\A---\n.*?\n---\n\s*Use the (ln-\d{2}-[a-z0-9-]+) skill\.').Groups[1].Value
-            $fired = [regex]::Match([IO.File]::ReadAllText($firedPath), 'ln-\d{2}-[a-z0-9-]+').Value
+            $firedText = [IO.File]::ReadAllText($firedPath)
+            $fired = [regex]::Match($firedText, 'ln-\d{2}-[a-z0-9-]+').Value
             $tags = [regex]::Match($prompt, '(?m)^tags:\s*\[([^\]]*)\]').Groups[1].Value -split ',' | ForEach-Object { $_.Trim() }
             $discovery = $tags -ccontains 'discovery'
             $negative = $tags -ccontains 'negative'
@@ -201,7 +224,6 @@ try {
             if ($discovery) {
                 $body = [regex]::Replace($prompt, '(?s)\A---\n.*?\n---\n', '')
                 Assert-Condition ($body -cnotmatch 'ln-\d{2}-[a-z0-9-]+' -and $pluginSkills -ccontains $fired) "Discovery case $caseId must use natural wording and grade a skill of its plugin."
-                $firedText = [IO.File]::ReadAllText($firedPath)
                 if ($negative) {
                     Assert-Condition ($firedText -match '(?m)^min:\s*0\s*$' -and $firedText -match '(?m)^max:\s*0\s*$') "Negative discovery case $caseId must forbid skill activation."
                 } else {
@@ -216,7 +238,7 @@ try {
             $verdictPattern = if (Test-Path -LiteralPath $verdictPath -PathType Leaf) { [regex]::Match([IO.File]::ReadAllText($verdictPath), "(?m)^pattern:\s*'Result:(.*)'\s*$").Groups[1].Value } else { '' }
             $verdictTokens = @([regex]::Matches($verdictPattern, '\b[A-Z][A-Z_]+\b') | ForEach-Object { $_.Value })
             Assert-Condition ($negative -or $verdictTokens.Count -gt 0) "Eval case $caseId needs graders/verdict.md matching the Result verdict token."
-            $invokedText = [IO.File]::ReadAllText((Join-Path $repositoryRoot "plugins/$pluginName/skills/$invoked/SKILL.md"))
+            $invokedText = $skillMetadata[$invoked].Text
             foreach ($token in $verdictTokens) {
                 Assert-Condition ($verdictVocabulary -ccontains $token -and $invokedText.Contains("``$token")) "Eval case $caseId verdict grader token $token is not a shared vocabulary verdict of $invoked."
             }
@@ -233,26 +255,26 @@ try {
         }
     }
 
-    $readme = Get-Content -LiteralPath "README.md" -Raw
-    $readmeSkillPaths = @([regex]::Matches($readme, 'plugins/[^/)]+/skills/[^/)]+/SKILL\.md') | ForEach-Object { $_.Value } | Sort-Object -Unique)
-    Assert-SequenceEqual $readmeSkillPaths @($canonicalSkillPaths | Sort-Object) "README skill catalog differs from canonical skill directories."
-
-    foreach ($name in $skillMetadata.Keys) {
-        $metadata = $skillMetadata[$name]
-        $path = "plugins/$($metadata.Plugin)/skills/$name/SKILL.md"
-        $readmeRow = "[$($metadata.Title)]($path) | $($metadata.Description) |"
-        Assert-Condition ($readme.Contains($readmeRow)) "README title/description differs for $name."
+    $readme = [IO.File]::ReadAllText((Join-Path $repositoryRoot 'README.md')).Replace("`r`n", "`n")
+    $section = [regex]::Matches($readme, '(?ms)(?<=^<!-- catalog:start -->\n).*?(?=^<!-- catalog:end -->$)')
+    Assert-Condition ($section.Count -eq 1) 'Expected a single marked README catalog.'
+    Assert-Condition ([regex]::Matches($readme, '<!-- catalog:(start|end) -->').Count -eq 2) 'Expected a single marked README catalog.'
+    $expected = $catalog -join $nl
+    $outside = $readme.Remove($section[0].Index, $section[0].Length)
+    Assert-Condition ($outside -cnotmatch 'plugins/[^/)]+/skills/[^/)]+/SKILL\.md') 'Keep README skill entries inside the catalog.'
+    if ($section[0].Value -cne $expected) {
+        Assert-Condition $SyncDerived.IsPresent 'README catalog differs from canonical plugins or skills.'
+        $readme = $readme.Remove($section[0].Index, $section[0].Length).Insert($section[0].Index, $expected)
+        $updates['README.md'] = $readme
     }
-    foreach ($pluginName in $claudeNames) {
-        $adapter = Get-Content -LiteralPath "plugins/$pluginName/.codex-plugin/plugin.json" -Raw | ConvertFrom-Json
-        $readmePluginPattern = '(?s)### {0}\r?\n\r?\n{1}\r?\n' -f [regex]::Escape($adapter.interface.displayName), [regex]::Escape($adapter.description)
-        Assert-Condition ([regex]::IsMatch($readme, $readmePluginPattern)) "README plugin title/description differs for $pluginName."
+    if ($SyncDerived) {
+        $updates['.claude-plugin/marketplace.json'] = ($claudeCatalog | ConvertTo-Json -Depth 20) + $nl
     }
 
-    $documentationPaths = @('README.md', 'AGENTS.md', 'CLAUDE.md', 'SKILL_TEMPLATE.md') + @(Get-ChildItem -LiteralPath 'docs' -Filter '*.md' -File | ForEach-Object { $_.FullName })
+    $documentationPaths = @('README.md', 'AGENTS.md', 'CLAUDE.md', 'SKILL_TEMPLATE.md','templates/user-instructions/README.md','templates/user-instructions/AGENTS.md') + @(Get-ChildItem -LiteralPath 'docs' -Filter '*.md' -File | ForEach-Object { $_.FullName })
     foreach ($documentationPath in $documentationPaths) {
         $document = Get-Item -LiteralPath $documentationPath
-        $text = [IO.File]::ReadAllText($document.FullName)
+        $text = if ($documentationPath -eq 'README.md') { $readme } else { [IO.File]::ReadAllText($document.FullName) }
         foreach ($link in [regex]::Matches($text, '\[[^\]]+\]\(([^)]+)\)')) {
             $target = $link.Groups[1].Value
             if ($target -match '^[a-zA-Z][a-zA-Z0-9+.-]*:' -or $target.StartsWith('#')) { continue }
@@ -269,6 +291,14 @@ try {
         Assert-Condition ($topic -cmatch '^[a-z0-9-]{1,50}$') "Invalid repository topic: $topic"
     }
 
+    foreach ($path in $updates.Keys) {
+        $file = Get-Item -LiteralPath $path
+        $content = $updates[$path].Replace("`r`n", "`n")
+        if ([IO.File]::ReadAllText($file.FullName) -cne $content) {
+            [IO.File]::WriteAllText($file.FullName, $content)
+            Write-Host "Synced $path"
+        }
+    }
     Write-Host "Validated $($claudeNames.Count) plugins, $($skillNames.Count) standalone skills, $evalCaseCount eval cases, both catalogs, README, and repository metadata."
 } finally {
     Pop-Location

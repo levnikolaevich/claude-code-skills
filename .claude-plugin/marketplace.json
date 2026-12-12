@@ -4,59 +4,59 @@
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com"
   },
-  "description": "Standalone skills for Claude Code and Codex: product discovery, architecture, implementation, technical foundations, reviews and delivery, with explicit scope and verification.",
+  "description": "Standalone skills for Claude Code and Codex to plan features, implement fixes, review code, verify deployments and investigate incidents.",
   "plugins": [
     {
       "name": "product-discovery-suite",
-      "description": "Decide what is worth building, who it serves, and what a useful first version must do.",
+      "description": "Assess demand, write requirements and design user flows before implementation.",
       "source": "./plugins/product-discovery-suite",
       "strict": false
     },
     {
       "name": "architecture-suite",
-      "description": "Understand the system you have and choose changes with clear boundaries, tradeoffs, and recovery paths.",
+      "description": "Map the current system, compare designs, record decisions and plan safe migrations.",
       "source": "./plugins/architecture-suite",
       "strict": false
     },
     {
       "name": "delivery-planning-suite",
-      "description": "Find missing decisions and risky dependencies before they become implementation rework.",
+      "description": "Sequence delivery, design a risk-based test strategy or review an implementation plan without editing files.",
       "source": "./plugins/delivery-planning-suite",
       "strict": false
     },
     {
       "name": "implementation-suite",
-      "description": "Fix the cause, reuse what already works, and keep changes focused on a verified outcome.",
+      "description": "Fix bugs, implement features, upgrade dependencies, optimize performance and enforce quality checks.",
       "source": "./plugins/implementation-suite",
       "strict": false
     },
     {
       "name": "quality-assurance-suite",
-      "description": "Find gaps that could break a release, mislead a maintainer, or make a passing test meaningless.",
+      "description": "Review changes, audit code, data access, architecture or documentation, and build acceptance tests.",
       "source": "./plugins/quality-assurance-suite",
       "strict": false
     },
     {
       "name": "delivery-suite",
-      "description": "Publish the intended changes and verify what reached the remote repository or target environment.",
+      "description": "Prepare and verify repository updates, tagged releases, deployment pipelines, rollouts and announcements.",
       "source": "./plugins/delivery-suite",
       "strict": false
     },
     {
       "name": "operations-suite",
-      "description": "Turn incidents and product signals into evidence for the next recovery or product decision.",
+      "description": "Investigate an incident or assess a feature’s impact from operational evidence without changing live systems.",
       "source": "./plugins/operations-suite",
       "strict": false
     },
     {
       "name": "skill-maintenance-suite",
-      "description": "Make skills easier to invoke correctly, follow consistently, and verify before distribution.",
+      "description": "Review skill selection, instructions, context costs and packaging. Distinguish static findings from measured outcomes.",
       "source": "./plugins/skill-maintenance-suite",
       "strict": false
     },
     {
       "name": "engineering-foundation-suite",
-      "description": "Establish and verify project technical foundations using native stack mechanisms, explicit contracts and safe recovery.",
+      "description": "Configure containers, settings, authentication, permissions, error handling, diagnostics, recovery and database changes.",
       "source": "./plugins/engineering-foundation-suite",
       "strict": false
     }

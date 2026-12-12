@@ -3,8 +3,6 @@
 /** Files whose edits can break a repository contract the validator owns. */
 export const WATCHED = /^(plugins\/|docs\/|\.claude-plugin\/|\.agents\/|\.github\/repository-metadata\.json$|scripts\/validate-repository\.ps1$|(SKILL_TEMPLATE|AGENTS|CLAUDE|README)\.md$)/
 
-export const EDIT_TOOLS = ['Edit', 'Write', 'NotebookEdit'] as const
-
 /** Runs the validator and prints its own message instead of PowerShell's decorated error record. */
 export const VALIDATE_COMMAND = "& { try { & ./scripts/validate-repository.ps1 } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 } }"
 

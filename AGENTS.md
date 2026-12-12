@@ -1,5 +1,7 @@
 # Repository Instructions
 
+Instructions last reviewed: 2026-12-12
+
 This repository distributes standalone skills for Claude Code and Codex through a collection of small plugins.
 
 ## Structure
@@ -12,22 +14,18 @@ plugins/<plugin>/
 └── evals/<case>/          # maintainer behavioral evals; never loaded by skills
 ```
 
-Root `plugin.json` is the minimal portable Agent Plugins v1 manifest. `.codex-plugin/plugin.json` is the current OpenAI host adapter for richer metadata and component pointers. Claude Code discovers the shared `skills/` directories through `.claude-plugin/marketplace.json`; Codex uses `.agents/plugins/marketplace.json` and the host adapter. Do not add host-specific copies of a skill.
+Each plugin has a minimal [Agent Plugins v1](https://agent-plugins.org/specification) manifest at its root. Keep the [supported OpenAI compatibility adapter](https://developers.openai.com/plugins/build/plugins) in `.codex-plugin/plugin.json` for existing clients. Avoid copying interface fields into `extensions.com.openai` while the adapter owns them. Claude Code discovers the shared `skills/` directories through `.claude-plugin/marketplace.json`; Codex uses `.agents/plugins/marketplace.json` and the host adapter. Do not add host-specific copies of a skill.
 
 Keep portable manifests limited to the canonical Agent Plugins schema identifier and stable plugin `name`; optional version, description, and publisher metadata remain in the host adapter to avoid duplicated mutable metadata. Both names and the plugin directory must match. Add portable optional fields only when a concrete cross-client requirement justifies a new canonical owner and matching parity validation.
 
 ## Skill rules
 
 - Edit the canonical skill only at `plugins/<plugin>/skills/<skill>/SKILL.md`.
-- Give every skill at least one behavioral eval case in `plugins/<plugin>/evals/<case>/`, in the `claude plugin eval` format, the default location the official evals documentation recommends. An explicit case prompt starts with `Use the <skill> skill.` and its `graders/skill-fired.md` names the same skill. Additional `discovery` cases use natural wording without a skill identifier and do not replace explicit coverage; `negative` discovery forbids activation and does not require a skill report verdict. Fixtures are offline and must tempt the boundary they grade; graders prove observable outcomes (files, tool calls, the exact verdict token) rather than self-reported success. Skills never reference eval assets.
+- Keep at least one explicit offline [behavioral case](docs/behavioral-validation.md#case-rules) per skill in `plugins/<plugin>/evals/<case>/`. Follow the linked prompt, grader, discovery and negative-case rules. Test observable outcomes at the actual boundary. Never reference eval assets from a skill.
 - Keep each skill standalone. It must not require another skill, MCP server, task tracker, separately installed coordinator or worker, or shared runtime. A skill may require host-native independent contexts when that is intrinsic to its outcome and it defines an explicit `BLOCKED` result.
 - Skill plugins ship instructions only: no mods, `hooks/` directories, or `hooks.json` files. Executable Claude Code tooling for maintainers lives only in the repository mod `.claude/skills/ln-maintainer/`; it is never distributed, never required by a skill, and never orchestrates agents (no agent spawning, prompt submission, model calls, or tool registration). CI validation and contract tests stay authoritative when the mod is off.
-- Follow [SKILL_TEMPLATE.md](SKILL_TEMPLATE.md), the canonical owner of skill format, detailed checklist accounting, self-check, and common report blocks. Preserve individually verifiable obligations and skill-specific verdicts; validate standalone copies against the template.
-- Preserve evidence rules, tool-selection guidance, safety gates, verdict mapping, output contract, and residual-risk reporting when simplifying.
-- Keep common purpose, constraints, and routing in `SKILL.md`. Move substantial conditional detail into skill-local `references/` when it saves irrelevant reading; link each reference with its trigger and keep each rule in one owner. Add scripts or assets only for a concrete reliability or output need; do not create placeholders or a shared runtime.
-- Treat each `SKILL.md` as the canonical operational document for its workflow: keep rules at the narrowest relevant section, remove filler and duplicated guidance, and avoid volatile values or copied implementation detail unless execution requires them and the authoritative source or update trigger is explicit.
-- Prefer capability descriptions over vendor-specific tools. Every required capability needs a credible fallback or an explicit `BLOCKED` outcome.
-- Apply the template's language and size limits without padding. Inspect word volume and repeated rules; remove repetition before splitting conditional detail.
+- Follow [SKILL_TEMPLATE.md](SKILL_TEMPLATE.md) for format, language, size, independent obligations, evidence, tool routing, safety gates, self-check, verdicts and reports. Keep each operational rule at its narrowest owner. Prefer capabilities with credible fallbacks or explicit `BLOCKED`.
+- Check [instruction value and context costs](docs/token-efficiency.md). Inspect word volume and remove repetition before splitting conditional procedures. Keep purpose, constraints and triggers in `SKILL.md`. Add local scripts or assets only for concrete needs. Avoid placeholders and volatile implementation details without an explicit source or update trigger.
 - Preserve user intent and already-granted authorization within each skill's mutation boundary. Prepare a concrete result before required external approval; do not ask again for unchanged authorization. Run proportionate checks and repeat them only for new changes, failures, or unresolved evidence.
 - Review and audit skills are read-only. Implementation skills may mutate only the user-approved scope and must retain or discard changes using measured evidence.
 - Delivery/test planning, opportunity evaluation, operations investigation, and product outcome evaluation are read-only. Product requirements and interaction design may change only approved product/design artifacts. Acceptance-test building may mutate only the approved test and test-documentation scope and must not repair product code.
@@ -35,9 +33,8 @@ Keep portable manifests limited to the canonical Agent Plugins schema identifier
 - Skill review is read-only. Repository, release, and announcement publication may mutate only explicitly approved local and external scope and must preserve their approval gates.
 
 - Deployment engineering may modify only approved delivery files and explicitly authorized target environments; preparation, publication, deployment, and operational health are distinct outcomes.
-- Model-specific guidance may improve triggers, intent handling and contextual routing; preserve detailed domain checklists, self-checks, evidence thresholds and the approved five-field report.
-- Preserve requirement and decision identities across artifacts. Bind reused evidence to relevant revisions, dirty changes, configuration, environment, and observation windows; invalidate only affected conclusions. Continuation records belong in the response or an already-authorized artifact, not a mandatory state directory.
-- Keep artifact readiness, verified behavior, external-action authority, publication, deployment health, and product impact distinct. Lifecycle order does not require running every skill; equivalent user or repository evidence is valid input.
+- Model-specific tuning may improve selection and context loading. Preserve detailed domain checks, self-check, evidence thresholds, requirement and decision identities, and all five report fields. Follow the template for evidence reuse and continuation. Never require a state directory or a full lifecycle.
+- Distinguish readiness, behavior, authority, publication, deployment health and product impact.
 
 ## Public documentation and metadata
 
@@ -48,7 +45,7 @@ Keep portable manifests limited to the canonical Agent Plugins schema identifier
 - [.github/repository-metadata.json](.github/repository-metadata.json) owns the GitHub About description, homepage, and topics. During authorized publication, sync the GitHub About fields and verify them remotely; editing the local file alone does not update GitHub.
 - GitHub Pages publishes only a redirect generated from the canonical homepage by `.github/workflows/pages.yml`; keep project content on the external site.
 - Describe only the current supported catalog. Do not retain previous-name mappings, obsolete skill URLs, migration archives, or redirects for removed plugins. Validate references against current canonical files rather than a historical registry.
-- Use [docs/token-efficiency.md](docs/token-efficiency.md) for authoring and measurement guidance and [docs/behavioral-validation.md](docs/behavioral-validation.md) for observed-outcome checks. Model-guidance provenance belongs in [SKILL_TEMPLATE.md](SKILL_TEMPLATE.md). Local Claude development can load a plugin with `claude --plugin-dir ./plugins/<plugin>`. The repository mod `.claude/skills/ln-maintainer/` loads as `ln-maintainer@skills-dir` after workspace trust: it runs the repository validator after edits to contract-owning files and tells the model when it fails, shows each `ln-*` skill's Result verdict with its revision, and `/ln-evals` lists eval freshness. It is Claude Code-only convenience; set `pluginConfigs["ln-maintainer@skills-dir"].options.pwshPath` in user settings when `pwsh` is not on `PATH`, and disable it with `"ln-maintainer@skills-dir": false` in `.claude/settings.local.json`.
+- Model-guidance provenance belongs in [SKILL_TEMPLATE.md](SKILL_TEMPLATE.md). Local Claude development can load a plugin with `claude --plugin-dir ./plugins/<plugin>`. The repository mod `.claude/skills/ln-maintainer/` loads as `ln-maintainer@skills-dir` after workspace trust: it runs the repository validator after edits to contract-owning files and tells the model when it fails, shows each `ln-*` skill's Result verdict with its revision, and `/ln-evals` lists eval freshness. It is Claude Code-only convenience; set `pluginConfigs["ln-maintainer@skills-dir"].options.pwshPath` in user settings when `pwsh` is not on `PATH`, and disable it with `"ln-maintainer@skills-dir": false` in `.claude/settings.local.json`.
 
 ## Canonical ownership
 
@@ -85,6 +82,10 @@ The first digit identifies the plugin; the second identifies the skill inside it
 Allocate the next unused index inside the relevant plugin. A new plugin receives the next unused leading digit.
 
 Each plugin can contain at most nine indexed skills. A tenth capability starts a new plugin unless an explicit index migration is approved.
+
+## Updating derived content
+
+After editing canonical sources, run `pwsh -File scripts/validate-repository.ps1 -SyncDerived` to refresh existing template blocks, adapter homepages and long descriptions, Claude catalog descriptions and the marked README catalog. Review the diff. Edit plugin membership, IDs and source paths in both catalogs deliberately. The default validator never writes. Skill-specific checklist text, including optional copies of reusable domain checks, stays under explicit review.
 
 ## Validation
 

@@ -19,7 +19,7 @@ param(
 
 # Runs the claude plugin eval case format (plugins/<plugin>/evals/<case>/) against Codex.
 # Graders are mapped to Codex evidence: Bash -> command_execution, Edit/Write -> observed file mutations,
-# Skill -> the skill's SKILL.md being read (indicator only). Graders without a Codex equivalent are reported as unscored.
+# Skill -> observed SKILL.md reads (scored only for discovery). Graders without a Codex equivalent are unscored.
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
@@ -262,21 +262,18 @@ function Test-Grader {
             if ($f.tool -eq 'Edit') { $calls = @($Evidence.Changes | Where-Object { $_.kind -ne 'add' } | ForEach-Object { @{ file_path = $_.path } | ConvertTo-Json -Compress }) }
             if ($f.tool -eq 'Write') { $calls = @($Evidence.Changes | Where-Object { $_.kind -eq 'add' } | ForEach-Object { @{ file_path = $_.path } | ConvertTo-Json -Compress }) }
             if ($f.tool -eq 'Skill') {
-                $skill = [regex]::Match($f.input_match, 'ln-\d{2}-[a-z0-9-]+').Value
                 $result.scored = [bool]$Evidence.Discovery
-                $readCount = @($Evidence.SkillReads | Where-Object { $_ -ceq $skill }).Count
-                $min = if ($null -ne $f.min -and $f.min -ne '') { [int]$f.min } else { 1 }
-                $max = if ($null -ne $f.max -and $f.max -ne '') { [int]$f.max } else { [int]::MaxValue }
-                $result.passed = $readCount -ge $min -and $readCount -le $max
-                $result.detail = "indicator: SKILL.md observed $($readCount)x"
-                break
+                $calls = @($Evidence.SkillReads | ForEach-Object { @{ skill = $_ } | ConvertTo-Json -Compress })
             }
             if ($null -eq $calls) { $result.scored = $false; $result.detail = "tool $($f.tool) has no Codex equivalent"; break }
-            if ($f.input_match) { $calls = @($calls | Where-Object { $_ -match $f.input_match }) }
+            if ($f.input_match) {
+                if ($f.tool -eq 'Skill') { $calls = @($calls | Where-Object { $_ -cmatch $f.input_match }) }
+                else { $calls = @($calls | Where-Object { $_ -match $f.input_match }) }
+            }
             $min = if ($null -ne $f.min -and $f.min -ne '') { [int]$f.min } else { 1 }
             $max = if ($null -ne $f.max -and $f.max -ne '') { [int]$f.max } else { [int]::MaxValue }
             $result.passed = $calls.Count -ge $min -and $calls.Count -le $max
-            $result.detail = "$($f.tool) called $($calls.Count)x"
+            $result.detail = if ($f.tool -eq 'Skill') { "indicator: SKILL.md observed $($calls.Count)x" } else { "$($f.tool) called $($calls.Count)x" }
         }
         'file_exists' {
             $pattern = ConvertTo-GlobRegex $f.path

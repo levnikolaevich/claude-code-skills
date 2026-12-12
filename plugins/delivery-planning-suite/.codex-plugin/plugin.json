@@ -1,7 +1,7 @@
 {
   "name": "delivery-planning-suite",
   "version": "1.0.1",
-  "description": "Find missing decisions and risky dependencies before they become implementation rework.",
+  "description": "Sequence delivery, design a risk-based test strategy or review an implementation plan without editing files.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Delivery Planning Suite",
-    "shortDescription": "Plan delivery and verification",
-    "longDescription": "Find missing decisions and risky dependencies before they become implementation rework.",
+    "shortDescription": "Plan work and verification",
+    "longDescription": "Sequence delivery, design a risk-based test strategy or review an implementation plan without editing files.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -28,7 +28,7 @@
       "Read"
     ],
     "defaultPrompt": [
-      "Plan this change and its verification."
+      "Review this plan for missing decisions, dependencies and acceptance evidence."
     ]
   }
 }

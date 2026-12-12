@@ -1,7 +1,7 @@
 {
   "name": "product-discovery-suite",
   "version": "2.0.1",
-  "description": "Decide what is worth building, who it serves, and what a useful first version must do.",
+  "description": "Assess demand, write requirements and design user flows before implementation.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Product Discovery Suite",
-    "shortDescription": "Product intent and experience",
-    "longDescription": "Decide what is worth building, who it serves, and what a useful first version must do.",
+    "shortDescription": "Scope a product idea",
+    "longDescription": "Assess demand, write requirements and design user flows before implementation.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -29,7 +29,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Evaluate this opportunity or define its product requirements."
+      "Evaluate demand for this idea and identify the biggest uncertainty before we build."
     ]
   }
 }

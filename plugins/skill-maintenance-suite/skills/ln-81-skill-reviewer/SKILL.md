@@ -1,22 +1,19 @@
 ---
 name: ln-81-skill-reviewer
-description: "Reviews skill instructions, trigger boundaries and distribution contracts; not product code."
+description: "Reviews agent skills for trigger accuracy, instruction value, context costs and packaging. Read-only. Excludes product code."
 ---
 
 # Skill Reviewer
 
 **Goal:** Review skill quality and configured distribution surfaces without modifying reviewed source or external systems. Distinguish static contract assurance from observed execution behavior.
 
-**Execution contract:** Track every checklist item as `PENDING`, `PROVEN` with observed outcome evidence, `CLEARED` with evidence its condition is absent, or `UNPROVEN` with a gap. Reading, delegation, tool failure, zero exit status, and self-reported success are not proof. Reconcile after each section; before returning, resolve all `PENDING`, count only `PROVEN` and `CLEARED`, and apply verdict and approval rules to every gap.
-Preserve intent, scope, mode, and existing authorization. Complete authorized work before required external approval; ask only consequential unresolved choices. If nobody can answer, report the exact question and apply the skill's gap verdict without waiting or guessing. Cite any blocking instruction and unresolved boundary; never invent approval gates. Scale depth to material risk; preserve mandatory checks, dependencies, and safety order while choosing verification methods.
-Accept equivalent user or repository evidence without requiring another skill, named artifact, or full lifecycle. Preserve source requirement and decision IDs. Bind reused evidence to relevant versions, dirty changes, configuration, environment, and observation windows; invalidate only affected claims.
-Choose the primary workflow by outcome and explicit selection. Consume neighboring contracts and valid evidence without duplicating ownership or restarting audits. Split distinct deliverables by scope, not mandatory skill invocation. Broad independent assessments use audit workflows; focused domain reviews remain read-only.
-On continuation, reconcile task, authorization, state, and gaps. Return a compact continuation record for long work or update an already authorized artifact; read-only skills do not persist it. Distinguish artifact readiness, verified behavior, and external-action authority.
-Trace applicable requirements to their authoritative owner, planned or implemented change, acceptance evidence and status in the existing artifact or response; no new registry is required. Explicit constraints remain binding until an authorized deviation; risk determines priority, not permission to ignore them.
-Investigate the causal flow beyond initially named files. Within implementation authority, include structural repair needed for the outcome; minimize total complexity and risk, not changed lines. This does not authorize unrelated cleanup or mutation during review.
-Before retrieval, define the evidence question; read selectively without skipping applicable instructions. Use tools for mechanical processing; summarize bounded results, errors, coverage, and source paths, keeping full output outside context.
-Before technical decisions, establish applicability and actual versions; verify version-dependent assumptions against official documentation or specifications. Search and read primary pages for current external recommendations; snippets are not evidence. Version-matched bundled documentation or valid prior evidence suffices. Record decision, version, source, and limitations. Mark unavailable evidence UNVERIFIED; block only essential dependent work. Prefer native mechanisms, justify added tools or abstractions with evidence, and reuse the existing rule owner.
-
+**Execution contract:** Track each check from `PENDING` to `PROVEN` (observed outcome), `CLEARED` (evidence the condition is absent) or `UNPROVEN` (gap). Reconcile per section. Reading, delegation, self-report, exit status or tool failure alone proves no outcome.
+Honor explicit selection, intent, scope, mode, constraints and existing authority. Complete authorized work up to any required approval. Never invent or repeat an approval gate. Ask only consequential unresolved questions. If unanswered, state the exact question, blocking rule and boundary, then apply the gap verdict.
+Route by outcome. Separate deliverables by scope. Keep focused reviews read-only and distinct from broad audits. Reuse neighboring contracts and equivalent evidence without requiring other skills, artifacts or lifecycle stages. Trace requirements and decisions by original ID to owner, change, acceptance evidence and status in the response or existing artifact.
+Follow causes beyond named files. Within implementation scope, include necessary structural repairs, minimize total complexity and risk, and exclude unrelated cleanup. Scale depth by risk while preserving mandatory checks, dependencies and safety order.
+Read all applicable instructions. Retrieve selectively by evidence question. Use tools for bulk work, returning sources, coverage, exceptions and errors instead of raw logs.
+Establish applicability and actual versions. Verify version-sensitive decisions against official sources. Read primary pages for current guidance. Reuse valid matched evidence. Record decision, version, source and limits. Mark missing support `UNVERIFIED`, blocking only essential dependencies. Prefer native mechanisms and existing owners. Justify additions.
+On resumption reconcile task, authority, state and gaps. For long work give a brief handoff in the response or an authorized artifact (read-only: response only). Separate artifact readiness, verified behavior and external authority.
 
 ## Tool Routing
 
@@ -63,7 +60,8 @@ For cross-skill changes, verify one normative owner per rule, checked standalone
 - [ ] Trace the text through normal completion, missing tools, insufficient context, dirty Git state, failed commands, and conflicting evidence. Check prerequisites precede dependent actions, stop conditions permit safe progress, and verdicts cover failure states without contradiction.
 - [ ] Check input/output compatibility, evidence invalidation, continuation, and instruction conflicts.
 - [ ] Check that the output contract distinguishes facts, inferences, missing evidence, verdict, and residual risk.
-- [ ] Compare neighboring triggers with each skill's Goal; require instructions to support an outcome, evidence need, or scope/safety constraint. Flag irrelevant work, missing obligations, and ambiguous branches without making skills depend on each other.
+- [ ] Compare neighboring triggers, goals and scope. Identify the decision, missed failure or safety boundary each procedure adds beyond the host and project instructions. Flag duplicate work, missing obligations, ambiguous branches and forced dependencies.
+- [ ] Separate discovery cost (visible catalog), activated instructions, conditional reads, tool work and reporting. Treat measured size as a cost proxy. Require matched outcome evidence before claiming a skill helps or hurts.
 
 ### Repository Validation
 
@@ -80,7 +78,7 @@ For cross-skill changes, verify one normative owner per rule, checked standalone
 
 ### Behavioral Review When In Scope
 
-- [ ] Load [behavioral-review.md](references/behavioral-review.md) only when behavioral execution is in scope and authorized. Its 13 independent checklist items join this checklist's completion accounting after loading. In static-only mode, do not read the reference; mark its 13 execution-only items `CLEARED` with the scope reason, include them in the completion total, and state that behavior was not tested. Static inspection does not prove activation or execution quality.
+- [ ] For authorized behavioral execution, load [behavioral-review.md](references/behavioral-review.md) and count each loaded check. In static review clear only this gate with the scope reason, leave the reference unread and report behavior as NOT RUN.
 
 ### Evidence Rules
 
@@ -99,16 +97,16 @@ For cross-skill changes, verify one normative owner per rule, checked standalone
 
 ## Self-Check
 
-- [ ] **Reconcile before returning.** Check item-level evidence, requirement coverage, contradictions, scope, verdict, and applicable cleanup. Correct the report or authorized artifacts. Reuse valid evidence; do not automatically rescan the repository or rerun successful commands. Repeat checks only for relevant changes, failures, or unresolved evidence. Disclose remaining gaps.
+- [ ] **Reconcile before returning.** Resolve all `PENDING`. Check coverage, contradictions, scope, cleanup and verdict/approval rules for every gap. Correct the report or authorized work. Reuse evidence matching revision, dirty changes, configuration, environment and observation window. Repeat only affected checks for changes, failures or unresolved evidence.
 
 ## Output Contract
 
-Report in the user's language, in this order; label all five fields and state each fact once. Use controlled plain language: one fact per sentence, usually under 20 words, active voice, and one term per concept, with no synonyms for verdicts, IDs, or states. Small results may use one line per field; omit empty tables and do not copy linked artifacts:
+Use the user's language and these labels in order. State each fact once in plain, consistent terms. Prefer active sentences under 20 words, one fact each. For small tasks use one line per field. Link artifacts and omit empty tables.
 
-1. **Result:** The exact skill-specific verdict token first, then the supported outcome.
-2. **Scope:** Reviewed/changed scope, exclusions, baseline, and material assumptions.
-3. **Evidence:** Skill-specific fields below; distinguish facts, inferences, and unverified claims. Link artifacts; use tables when useful.
-4. **Verification:** Checks/results, unavailable evidence, and applicable cleanup/external state.
-5. **Completion:** `Checklist: X/Y complete`; `Incomplete: None` or each `UNPROVEN` item's reason, outcome impact, and exact next action; residual risks and required decisions.
+1. **Result:** Exact skill verdict first, then supported outcome.
+2. **Scope:** Coverage, exclusions, baseline and material assumptions.
+3. **Evidence:** Skill-specific fields below. Separate facts, inferences and unverified claims.
+4. **Verification:** Checks, results, missing evidence and applicable cleanup/external state.
+5. **Completion:** `Checklist: X/Y complete` (count only `PROVEN` and `CLEARED`). `Incomplete: None` or each `UNPROVEN` reason, impact and next action. Include residual risks and required decisions.
 
-**Skill-specific evidence:** Target skills and distribution surfaces; structural/host parity, trigger boundaries, static versus behavioral coverage, and validator results. Findings need severity, exact location, impact, evidence, and minimal correction. Distinguish confirmed defects, manual concerns, and speculative improvements; report unavailable clean-context or runtime evidence and disclosed temporary artifacts.
+**Skill-specific evidence:** Target skills, distribution parity, trigger boundaries, validator results and static versus behavioral coverage. State the expected added decision or safeguard, measured contribution or unknown, and context costs where available. Give each finding's severity, location, impact, evidence and minimal correction. Separate defects, concerns and hypotheses. Disclose missing isolation or runtime evidence and temporary artifacts.

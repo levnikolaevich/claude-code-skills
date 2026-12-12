@@ -1,7 +1,7 @@
 {
   "name": "engineering-foundation-suite",
   "version": "1.0.0",
-  "description": "Establish and verify project technical foundations using native stack mechanisms, explicit contracts and safe recovery.",
+  "description": "Configure containers, settings, authentication, permissions, error handling, diagnostics, recovery and database changes.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Engineering Foundation Suite",
-    "shortDescription": "Build reliable foundations",
-    "longDescription": "Establish and verify project technical foundations using native stack mechanisms, explicit contracts and safe recovery.",
+    "shortDescription": "Set up engineering controls",
+    "longDescription": "Configure containers, settings, authentication, permissions, error handling, diagnostics, recovery and database changes.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -29,7 +29,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Prepare this project technical foundation using its actual stack and existing contracts."
+      "Review how this project handles retries after a lost response. Identify any risk of duplicate effects."
     ]
   }
 }

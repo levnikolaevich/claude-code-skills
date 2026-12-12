@@ -1,36 +1,31 @@
 ---
 name: ln-52-delivery-reviewer
-description: "Reviews a completed change for acceptance, regressions and release risk; read-only, not a whole-codebase audit."
+description: "Reviews a completed change or diff for unmet requirements, regressions and release risk. Read-only, scoped to the change."
 ---
 
 # Delivery Reviewer
 
 **Goal:** Review only the requested delivery change and the causal paths needed to prove its business outcome. Judge scoped acceptance and release safety with concise evidence; do not audit unrelated code, repair findings, update trackers, or widen scope.
 
-**Execution contract:** Track every checklist item as `PENDING`, `PROVEN` with observed outcome evidence, `CLEARED` with evidence its condition is absent, or `UNPROVEN` with a gap. Reading, delegation, tool failure, zero exit status, and self-reported success are not proof. Reconcile after each section; before returning, resolve all `PENDING`, count only `PROVEN` and `CLEARED`, and apply verdict and approval rules to every gap.
-Preserve intent, scope, mode, and existing authorization. Complete authorized work before required external approval; ask only consequential unresolved choices. If nobody can answer, report the exact question and apply the skill's gap verdict without waiting or guessing. Cite any blocking instruction and unresolved boundary; never invent approval gates. Scale depth to material risk; preserve mandatory checks, dependencies, and safety order while choosing verification methods.
-Accept equivalent user or repository evidence without requiring another skill, named artifact, or full lifecycle. Preserve source requirement and decision IDs. Bind reused evidence to relevant versions, dirty changes, configuration, environment, and observation windows; invalidate only affected claims.
-Choose the primary workflow by outcome and explicit selection. Consume neighboring contracts and valid evidence without duplicating ownership or restarting audits. Split distinct deliverables by scope, not mandatory skill invocation. Broad independent assessments use audit workflows; focused domain reviews remain read-only.
-On continuation, reconcile task, authorization, state, and gaps. Return a compact continuation record for long work or update an already authorized artifact; read-only skills do not persist it. Distinguish artifact readiness, verified behavior, and external-action authority.
-Trace applicable requirements to their authoritative owner, planned or implemented change, acceptance evidence and status in the existing artifact or response; no new registry is required. Explicit constraints remain binding until an authorized deviation; risk determines priority, not permission to ignore them.
-Investigate the causal flow beyond initially named files. Within implementation authority, include structural repair needed for the outcome; minimize total complexity and risk, not changed lines. This does not authorize unrelated cleanup or mutation during review.
-Before retrieval, define the evidence question; read selectively without skipping applicable instructions. Use tools for mechanical processing; summarize bounded results, errors, coverage, and source paths, keeping full output outside context.
-Before technical decisions, establish applicability and actual versions; verify version-dependent assumptions against official documentation or specifications. Search and read primary pages for current external recommendations; snippets are not evidence. Version-matched bundled documentation or valid prior evidence suffices. Record decision, version, source, and limitations. Mark unavailable evidence UNVERIFIED; block only essential dependent work. Prefer native mechanisms, justify added tools or abstractions with evidence, and reuse the existing rule owner.
-
+**Execution contract:** Track each check from `PENDING` to `PROVEN` (observed outcome), `CLEARED` (evidence the condition is absent) or `UNPROVEN` (gap). Reconcile per section. Reading, delegation, self-report, exit status or tool failure alone proves no outcome.
+Honor explicit selection, intent, scope, mode, constraints and existing authority. Complete authorized work up to any required approval. Never invent or repeat an approval gate. Ask only consequential unresolved questions. If unanswered, state the exact question, blocking rule and boundary, then apply the gap verdict.
+Route by outcome. Separate deliverables by scope. Keep focused reviews read-only and distinct from broad audits. Reuse neighboring contracts and equivalent evidence without requiring other skills, artifacts or lifecycle stages. Trace requirements and decisions by original ID to owner, change, acceptance evidence and status in the response or existing artifact.
+Follow causes beyond named files. Within implementation scope, include necessary structural repairs, minimize total complexity and risk, and exclude unrelated cleanup. Scale depth by risk while preserving mandatory checks, dependencies and safety order.
+Read all applicable instructions. Retrieve selectively by evidence question. Use tools for bulk work, returning sources, coverage, exceptions and errors instead of raw logs.
+Establish applicability and actual versions. Verify version-sensitive decisions against official sources. Read primary pages for current guidance. Reuse valid matched evidence. Record decision, version, source and limits. Mark missing support `UNVERIFIED`, blocking only essential dependencies. Prefer native mechanisms and existing owners. Justify additions.
+On resumption reconcile task, authority, state and gaps. For long work give a brief handoff in the response or an authorized artifact (read-only: response only). Separate artifact readiness, verified behavior and external authority.
 
 ## Tool Routing
 
-| Need | Preferred capability | Use when | Fallback |
-|---|---|---|---|
-| Scope and repository state | Native file reads plus Git | Establishing outcome, non-goals, base, head, and worktree | Supplied requirements with explicit limitations |
-| Changed behavior | Diff, status, and focused reads | Resolving the implementation delta and entrypoints | Compare supplied artifacts with their stated baseline |
-| Definitions and consumers | Code intelligence | An affected path depends on unchanged symbols or contracts | Targeted search that stops when the causal path is proven |
-| Automated verification | Repository-defined commands | Build, lint, type, test, migration, or smoke gates exist | Inspect scripts and CI; mark execution `UNPROVEN` |
-| Observable behavior | Browser, client, or runtime evidence | Acceptance depends on UI, interaction, protocol, or logs | Static trace plus an exact manual check |
-| Reuse and correction research | Installed manifests plus current official documentation, specifications, and package sources | A changed generic mechanism needs a reuse decision, external behavior affects correctness, or an externally dependent correction needs verification | Reputable primary engineering material; otherwise mark the decision or correction `UNVERIFIED` |
-| Independent review | Native subagents in separate contexts | An unresolved distinct risk warrants independent evidence | Linked panel protocol; otherwise direct review with independence limits |
+| Need | Preferred capability | Fallback |
+|---|---|---|
+| Scope and delta | Request, Git status, diff and focused reads | Supplied artifacts and baseline with explicit limits |
+| Unchanged dependencies | Code intelligence for affected symbols | Trace definitions and consumers by targeted search |
+| Verification | Permitted project checks, runtime, browser or logs | Inspect CI, scripts and execution paths. Give the missing manual check and mark execution `UNPROVEN` |
+| External behavior or reuse | Installed packages, manifests and official sources | Primary engineering evidence for tradeoffs, otherwise `UNVERIFIED` |
+| Independent evidence | Fresh contexts for distinct unresolved risks | Direct review with disclosed independence limits |
 
-Use tools only for the current evidence question. Tool failure is a limitation, not a defect. Do not convert an unavailable command, runtime, or source into a finding without implementation evidence.
+Tool failure limits evidence. Require implementation evidence for a defect.
 
 ## Evidence Rules
 
@@ -54,8 +49,8 @@ The lead owns scope, evidence, and verdict. Use no panel when direct evidence su
 
 - [ ] From the request and a focused initial inspection, state the affected actors, problem, protected outcome, changed behavior, acceptance criteria, existing user experience, explicitly authorized user-facing changes, invariants, non-goals, and release boundary. Mark unsupported interpretations `UNKNOWN`; use `BLOCKED` when the thesis cannot be established.
 - [ ] Establish complexity fit from evidenced maturity, business horizon, scale, team capacity, and lifecycle cost; do not infer enterprise needs from hypothetical growth or call safety-required complexity overengineering.
-- [ ] Read applicable repository instructions, inspect uncommitted work, and resolve the authoritative task, base, head, implementation delta, approved plan or target architecture, and permitted transitional compatibility. Identify only change-relevant project policies, standards, and ADRs; do not treat every document as binding.
-- [ ] Discover only change-relevant baseline, current-state, target-design, policy, decision, diagram, and migration artifacts by repository convention. Record authority, owner, status, freshness, and supersession, and keep one policy and decision ledger of applicable sources and implementation evidence for compliance, explicit approved deviation, or an unresolved gap.
+- [ ] Read applicable instructions. Inspect dirty work and establish the task, base, head, delta, approved plan or target, permissible transitions and relevant standards.
+- [ ] Find relevant project baselines, current and target designs, policies, ADRs, diagrams and migration plans. Record authority, owner, status, freshness and supersession once. Trace applicable rules to compliance, approved deviation or gap.
 - [ ] Map changed, causally supporting, and explicitly excluded surfaces. Read outside the diff only to trace affected behavior; do not hunt unrelated code for findings.
 - [ ] Classify change-triggered risk from trust, money, destructive action, migration, public contracts, concurrency, distributed coordination, and rollback difficulty; define acceptance evidence before implementation review.
 - [ ] Record whether direct review suffices. If a panel is justified, apply the linked protocol to classify the pass, freeze scope, select distinct questions, and record coverage without sharing provisional findings.
@@ -63,10 +58,10 @@ The lead owns scope, evidence, and verdict. Use no panel when direct evidence su
 
 ### 2. Trace Requirements into Implementation
 
-- [ ] Enumerate every authoritative task requirement and acceptance criterion, plus every required approved-plan item. Map each to concrete implementation and independent behavioral evidence; mark task and plan items `COMPLETE`, `DEVIATED`, `OMITTED`, or `UNPROVEN` and acceptance `PASS`, `FAIL`, or `UNPROVEN`. Author claims, checked boxes, commits, and code presence are not completion evidence.
+- [ ] Keep one trace per requirement, required plan item and acceptance criterion. Link implementation to independent behavioral evidence. Rate task and plan items `COMPLETE`, `DEVIATED`, `OMITTED` or `UNPROVEN`, acceptance `PASS`, `FAIL` or `UNPROVEN`. Claims, checkmarks, commits and code alone are insufficient.
 - [ ] Inspect changed files and only the unchanged definitions, consumers, interfaces, tests, migrations, and registration needed to prove an affected path.
-- [ ] Verify each required plan item was implemented and works in its intended runtime path. Treat unexplained omissions as unmet; accept `DEVIATED` only when explicit evidence proves the alternative fully preserves the task, protected outcome, constraints, and acceptance. Distinguish justified deviation from stale or proposed documentation.
-- [ ] Compare the user-observable baseline with the delivery. Existing screens, copy, styles, navigation, interaction order, focus, accessibility, and user scenarios may change only when a specific task requirement authorizes that change; otherwise treat any delta as a regression. Additive screens, copy, controls, and scenarios also require a task-grounded purpose and authorized scope; list each with its trigger, rationale, and evidence.
+- [ ] Use that trace to verify each plan item in its intended runtime path. Unexplained omissions fail. Accept `DEVIATED` only with evidence the alternative preserves task, protected outcome, constraints and acceptance. Separate stale or proposed guidance from approved deviations.
+- [ ] Compare observable behavior with baseline. Require specific authorization for any change to screens, copy, styles, navigation, interaction order, focus, accessibility or scenarios. Flag unauthorized changes as regressions. List each addition with trigger, authorized purpose and evidence.
 - [ ] Trace each critical scenario from actor trigger through entrypoint, runtime wiring, usage context, and observable outcome; include first meaningful use, material failure, recovery, and repetition where relevant.
 - [ ] Confirm new components, routes, commands, handlers, jobs, events, and configuration are registered and discoverable at runtime.
 - [ ] Within affected behavior, inspect applicable boundaries, collections, state transitions, duplicates, ordering, numeric behavior, empty and maximum inputs, errors, retries, idempotency, cancellation, timeouts, rollback, and cleanup.
@@ -111,8 +106,8 @@ The lead owns scope, evidence, and verdict. Use no panel when direct evidence su
 - [ ] When selected, run the independent panel under its linked protocol; otherwise record `None` and use direct evidence. Treat suggestions as candidates requiring verification.
 - [ ] Verify each candidate against code, commands, behavior, declared intent, or authoritative documentation; trace symptom to causal path and violated contract, and reject subjective or symptom-only claims.
 - [ ] Accept a finding only when the diff introduced, exposed, or worsened it; it violates scoped acceptance; or the change caused a required-gate failure. Treat other issues only as limitations when they block acceptance; never recommend their repair.
-- [ ] Apply a materiality and acceptable-alternative gate to every in-scope candidate. Require a proven violation of an applicable accepted constraint or a concrete user, business, safety, operational, delivery, or lifecycle impact at the evidenced project scale. Reject nitpicks, personal taste, theoretical purity, generic best practice, hypothetical scale, and an implementation that is merely different when the current tradeoff is reasonable. When several approaches are valid, require the outcome or constraint rather than one preferred design.
-- [ ] Research corrections after local evidence establishes a defect; investigate reuse alternatives when the changed generic mechanism has a material capability gap or lifecycle cost. Prefer repository mechanisms. Verify externally dependent choices against official version-matched documentation or primary engineering sources, citing the supported claim and tradeoff. Local evidence suffices for local business defects. Mark unsupported external claims `UNVERIFIED`; review does not authorize repair.
+- [ ] Require an accepted constraint violation or concrete user, business, safety, operational, delivery or lifecycle impact at evidenced scale. Reject taste, generic advice, theoretical scale and equivalent alternatives. Specify the necessary outcome, leaving valid design choices open.
+- [ ] Research remedies only for established defects and reuse for material capability or lifecycle gaps. Prefer existing mechanisms. Cite version-matched official contracts or primary tradeoff evidence for external claims. Mark unsupported claims `UNVERIFIED`. Local evidence suffices for local defects. Never repair during review.
 - [ ] Deduplicate by root cause, preserve the strongest evidence and widest demonstrated impact, and recommend one smallest sufficient correction.
 - [ ] Resolve contradictions through direct evidence; carry material unresolved gaps into the verdict or residual risk.
 - [ ] Classify findings `P0` catastrophic, `P1` release-blocking, `P2` important non-blocking, or `P3` minor actionable.
@@ -122,16 +117,16 @@ The lead owns scope, evidence, and verdict. Use no panel when direct evidence su
 
 ## Self-Check
 
-- [ ] **Reconcile before returning.** Check item-level evidence, requirement coverage, contradictions, scope, verdict, and applicable cleanup. Correct the report or authorized artifacts. Reuse valid evidence; do not automatically rescan the repository or rerun successful commands. Repeat checks only for relevant changes, failures, or unresolved evidence. Disclose remaining gaps.
+- [ ] **Reconcile before returning.** Resolve all `PENDING`. Check coverage, contradictions, scope, cleanup and verdict/approval rules for every gap. Correct the report or authorized work. Reuse evidence matching revision, dirty changes, configuration, environment and observation window. Repeat only affected checks for changes, failures or unresolved evidence.
 
 ## Output Contract
 
-Report in the user's language, in this order; label all five fields and state each fact once. Use controlled plain language: one fact per sentence, usually under 20 words, active voice, and one term per concept, with no synonyms for verdicts, IDs, or states. Small results may use one line per field; omit empty tables and do not copy linked artifacts:
+Use the user's language and these labels in order. State each fact once in plain, consistent terms. Prefer active sentences under 20 words, one fact each. For small tasks use one line per field. Link artifacts and omit empty tables.
 
-1. **Result:** The exact skill-specific verdict token first, then the supported outcome.
-2. **Scope:** Reviewed/changed scope, exclusions, baseline, and material assumptions.
-3. **Evidence:** Skill-specific fields below; distinguish facts, inferences, and unverified claims. Link artifacts; use tables when useful.
-4. **Verification:** Checks/results, unavailable evidence, and applicable cleanup/external state.
-5. **Completion:** `Checklist: X/Y complete`; `Incomplete: None` or each `UNPROVEN` item's reason, outcome impact, and exact next action; residual risks and required decisions.
+1. **Result:** Exact skill verdict first, then supported outcome.
+2. **Scope:** Coverage, exclusions, baseline and material assumptions.
+3. **Evidence:** Skill-specific fields below. Separate facts, inferences and unverified claims.
+4. **Verification:** Checks, results, missing evidence and applicable cleanup/external state.
+5. **Completion:** `Checklist: X/Y complete` (count only `PROVEN` and `CLEARED`). `Incomplete: None` or each `UNPROVEN` reason, impact and next action. Include residual risks and required decisions.
 
 **Skill-specific evidence:** Task/plan requirement → implementation → behavioral evidence → status; scope/base/head and initial/follow-up review state. Include authorized UX changes and additive surfaces, applicable policy/ADR compliance, reuse and subtraction decisions, selected independent lenses and coverage, and test/documentation actions. Each finding needs priority, location, affected business behavior, change-causal evidence, violated contract, material impact, and smallest sufficient correction; allow equivalent solutions. Use `None` when no candidate survives the evidence gates.

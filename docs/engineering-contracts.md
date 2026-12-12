@@ -57,32 +57,7 @@ For strictness, preset selection and policy exceptions, use the [quality-gate de
 
 ## Outcome routing and domain treatment
 
-All skills consume the common contract. This table maps current responsibilities; it is not an ordered lifecycle.
-
-| Skills | Primary responsibility |
-|---|---|
-| 11 | Opportunity evidence, not engineering setup |
-| 12, 13 | Product and interaction acceptance, including applicable mandatory standards |
-| 21 | Mandatory constraints distinguished from assumptions/preferences |
-| 22, 24, 25 | Current architecture, individual decisions and diagrams; consume original requirements |
-| 23, 26 | Verifiable target boundaries and authorized compatibility/data transitions |
-| 31, 33 | Complete work units and read-only plan review, including necessary refactoring and missing checks |
-| 32 | Product-test strategy distinct from engineering-control evidence |
-| 41 | Feature/fix including causal structural repair and all affected consumers |
-| 42, 43 | Accepted dependency policy; modernization as its own requested outcome |
-| 44, 45 | Measured optimization and controlled comparison; no static speed claims |
-| 46 | Executable engineering checks and their acceptance/rejection behavior |
-| 51, 55 | Product-test creation/audit; no product repair or rejection of useful engineering controls |
-| 52, 54, 56 | Change, codebase and architecture reviews; explicit constraints and effective enforcement |
-| 53 | Documentation ownership, freshness and valid references |
-| 57 | Query, transaction, cache and resource correctness |
-| 61, 62, 64 | Authorized publication, tagged release and announcement; consume valid evidence |
-| 63 | Delivery topology, permissions, credentials, publication, rollout and health |
-| 71, 72 | Read-only incident diagnosis and product-outcome assessment |
-| 81 | Skill ownership, standalone contracts and discovery versus execution evidence |
-| 91 | Guidance and missing-control identification; never tooling implementation |
-| 92, 93 | Local packaging and application configuration, separate from check configuration |
-| 94, 95, 96, 97, 98, 99 | Identity, grants, errors, diagnostics, reliable effects and database lifecycle; incidental work stays with its requested outcome |
+Use the [catalog](../README.md#lifecycle-and-plugins) for responsibilities and the [template](../SKILL_TEMPLATE.md#preservation-contract) for shared guarantees. Resolve overlaps by the requested outcome. A bounded fix keeps incidental configuration, logging and permission work in scope. Establishing those contracts as the primary outcome calls for the corresponding engineering capability.
 
 ### Quality gates versus delivery
 
@@ -99,6 +74,4 @@ The [quality-gate boundaries](../plugins/implementation-suite/skills/ln-46-quali
 
 ## Validation coverage
 
-The repository validator checks common-block parity and distribution; contract fixtures detect drift and broken paths. Per-skill and plugin checks cover their documented surfaces. None proves agent behavior.
-
-Changes to common contracts invalidate prior evidence for every affected skill. Retain existing domain cases and use the [behavioral validation procedure](behavioral-validation.md) to select them by changed obligations. Structural repair, hidden lint coverage, standalone setup and natural-language routing have separate cases. Model execution remains explicitly authorized work; prepared cases are NOT RUN until observed results bind to their exact content.
+Follow the [repository checks](../AGENTS.md#validation) for structure and the [affected-case rules](behavioral-validation.md#select-affected-cases) for behavior. Keep the two results separate.

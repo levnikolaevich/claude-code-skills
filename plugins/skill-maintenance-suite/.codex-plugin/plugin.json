@@ -1,6 +1,6 @@
 {
   "name": "skill-maintenance-suite",
-  "description": "Make skills easier to invoke correctly, follow consistently, and verify before distribution.",
+  "description": "Review skill selection, instructions, context costs and packaging. Distinguish static findings from measured outcomes.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -17,8 +17,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Skill Maintenance Suite",
-    "shortDescription": "Review skill quality",
-    "longDescription": "Make skills easier to invoke correctly, follow consistently, and verify before distribution.",
+    "shortDescription": "Review agent skills",
+    "longDescription": "Review skill selection, instructions, context costs and packaging. Distinguish static findings from measured outcomes.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -27,7 +27,7 @@
       "Read"
     ],
     "defaultPrompt": [
-      "Review this standalone skill."
+      "Review this skill for unnecessary instructions, ambiguous triggers and missing safeguards."
     ]
   },
   "version": "1.0.1"

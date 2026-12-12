@@ -1,6 +1,6 @@
 {
   "name": "operations-suite",
-  "description": "Turn incidents and product signals into evidence for the next recovery or product decision.",
+  "description": "Investigate an incident or assess a feature’s impact from operational evidence without changing live systems.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -17,8 +17,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Operations Suite",
-    "shortDescription": "Investigate operation/value",
-    "longDescription": "Turn incidents and product signals into evidence for the next recovery or product decision.",
+    "shortDescription": "Diagnose and measure impact",
+    "longDescription": "Investigate an incident or assess a feature’s impact from operational evidence without changing live systems.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -27,7 +27,7 @@
       "Read"
     ],
     "defaultPrompt": [
-      "Investigate this operational issue or product outcome."
+      "Investigate this incident and report the likely cause, evidence gaps and recovery options."
     ]
   },
   "version": "1.0.1"

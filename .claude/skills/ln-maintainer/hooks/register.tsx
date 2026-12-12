@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, ToolCallInput, ToolCallResult } from 'claude-code'
+import type { EngineInterface, Register, ToolCallResult } from 'claude-code'
 
 import type { SkillVerdict, ValidatorOutcome } from '../types'
 import type { EvalCase, EvalResult } from './evals'
@@ -117,25 +117,27 @@ async function collectRows($: EngineInterface) {
       mergeLatest(results, readResults(document, sibling, path, (await $.fs.stat(inRepository(root, path))).mtimeMs))
     }
   }
-  const paths: string[] = []
-  for (const result of results.values()) {
-    for (const path of Object.keys(result.provenance ?? {})) if (!paths.includes(path) && (await $.fs.exists(inRepository(root, path)))) paths.push(path)
+  const records = Object.fromEntries(cases.flatMap(({ name }) => {
+    const result = results.get(name)
+    return result?.provenance ? [[name, { scope: result.scope, files: result.provenance }]] : []
+  }))
+  let current: Set<string> | undefined
+  if (Object.keys(records).length) {
+    try {
+      const run = await $.process.run([pwsh, '-NoProfile', '-NonInteractive', '-File', './scripts/get-eval-provenance.ps1', '-CheckResults'],
+        { cwd: root, stdin: JSON.stringify(records), timeoutMs: 120_000 })
+      const names = run.exitCode === 0 && !run.isStdoutTruncated ? parseJson(run.stdout) : undefined
+      if (Array.isArray(names)) current = new Set(names)
+    } catch { /* Without a successful check no report can be labeled current. */ }
+    if (!current) $.ui.toast('Eval freshness unavailable. Check Git and the configured pwshPath.')
   }
-  const hashes = new Map<string, string>()
-  if (paths.length > 0) {
-    const run = await $.process.run(['git', 'hash-object', '--stdin-paths'], { cwd: root, stdin: paths.join('\n') + '\n' })
-    if (run.exitCode === 0) run.stdout.trim().split(/\r?\n/).forEach((hash, index) => hashes.set(paths[index] as string, hash.trim()))
-  }
-  return toRows(cases, results, hashes)
+  return toRows(cases, results, current)
 }
 
 /** After an edit to a contract-owning file, validate and tell the model when the repository no longer passes. */
-async function afterEdit($: EngineInterface, e: ToolCallInput, next: (e: ToolCallInput) => Promise<ToolCallResult>): Promise<ToolCallResult> {
-  const ran = await next(e)
+async function afterEdit<T extends ToolCallResult>($: EngineInterface, path: string, ran: T): Promise<T> {
   if (!isValidating || isUnavailable || ran.deny !== undefined || ran.isError) return ran
-  const fields = e as { file_path?: unknown; notebook_path?: unknown }
-  const path = typeof fields.file_path === 'string' ? fields.file_path : fields.notebook_path
-  const relative = typeof path === 'string' ? toRepositoryPath(await $.session.root(), path) : undefined
+  const relative = toRepositoryPath(await $.session.root(), path)
   if (relative === undefined || !WATCHED.test(relative)) return ran
   const outcome = await validate($)
   await report($, outcome)
@@ -173,9 +175,9 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  on('tool.call', { tool: 'Edit' }, afterEdit)
-  on('tool.call', { tool: 'Write' }, afterEdit)
-  on('tool.call', { tool: 'NotebookEdit' }, afterEdit)
+  on('tool.call', { tool: 'Edit' }, async ($, e, next) => afterEdit($, e.file_path, await next(e)))
+  on('tool.call', { tool: 'Write' }, async ($, e, next) => afterEdit($, e.file_path, await next(e)))
+  on('tool.call', { tool: 'NotebookEdit' }, async ($, e, next) => afterEdit($, e.notebook_path, await next(e)))
 
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)

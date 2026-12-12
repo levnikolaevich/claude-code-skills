@@ -12,6 +12,7 @@ This is the canonical authoring template, not an installed skill or runtime depe
 - Keep each operational rule in one canonical location within the skill. The workflow invokes it; the report references its evidence rather than restating the rule.
 - Keep each skill standalone. Common contract wording is intentionally present in every skill so installation never depends on this template or another skill. Repository validation detects drift between copies.
 - Put substantial conditional procedures in skill-local references only when their loading condition is explicit. Keep all criteria needed for ordinary execution in the entrypoint; never hide mandatory checks behind an optional reference.
+- Count the entrypoint's applicability check. When its condition holds, load the procedure and count every independent check there. Otherwise clear only the applicability check with evidence and leave the procedure unread. Never copy a reference's item count into the entrypoint.
 - Preserve task-specific differences. A shared report structure does not require identical verdicts, algorithms, tools, or numbers of workflow sections.
 - Checkboxes define independently verifiable obligations. Prescribe execution order where dependencies, correctness, or safety require it; otherwise allow an appropriate method without weakening the evidence requirement.
 - Self-check means reconciling existing evidence and coverage, not automatically rereading the repository or rerunning successful commands. New changes, failures, or unresolved evidence justify additional checks.
@@ -40,16 +41,13 @@ description: "State the specific capability and trigger; add exclusions only for
 
 **Goal:** Define the intended outcome, protected behavior, and mutation boundary. State what this skill does not authorize when that boundary matters.
 
-**Execution contract:** Track every checklist item as `PENDING`, `PROVEN` with observed outcome evidence, `CLEARED` with evidence its condition is absent, or `UNPROVEN` with a gap. Reading, delegation, tool failure, zero exit status, and self-reported success are not proof. Reconcile after each section; before returning, resolve all `PENDING`, count only `PROVEN` and `CLEARED`, and apply verdict and approval rules to every gap.
-Preserve intent, scope, mode, and existing authorization. Complete authorized work before required external approval; ask only consequential unresolved choices. If nobody can answer, report the exact question and apply the skill's gap verdict without waiting or guessing. Cite any blocking instruction and unresolved boundary; never invent approval gates. Scale depth to material risk; preserve mandatory checks, dependencies, and safety order while choosing verification methods.
-Accept equivalent user or repository evidence without requiring another skill, named artifact, or full lifecycle. Preserve source requirement and decision IDs. Bind reused evidence to relevant versions, dirty changes, configuration, environment, and observation windows; invalidate only affected claims.
-Choose the primary workflow by outcome and explicit selection. Consume neighboring contracts and valid evidence without duplicating ownership or restarting audits. Split distinct deliverables by scope, not mandatory skill invocation. Broad independent assessments use audit workflows; focused domain reviews remain read-only.
-On continuation, reconcile task, authorization, state, and gaps. Return a compact continuation record for long work or update an already authorized artifact; read-only skills do not persist it. Distinguish artifact readiness, verified behavior, and external-action authority.
-Trace applicable requirements to their authoritative owner, planned or implemented change, acceptance evidence and status in the existing artifact or response; no new registry is required. Explicit constraints remain binding until an authorized deviation; risk determines priority, not permission to ignore them.
-Investigate the causal flow beyond initially named files. Within implementation authority, include structural repair needed for the outcome; minimize total complexity and risk, not changed lines. This does not authorize unrelated cleanup or mutation during review.
-Before retrieval, define the evidence question; read selectively without skipping applicable instructions. Use tools for mechanical processing; summarize bounded results, errors, coverage, and source paths, keeping full output outside context.
-Before technical decisions, establish applicability and actual versions; verify version-dependent assumptions against official documentation or specifications. Search and read primary pages for current external recommendations; snippets are not evidence. Version-matched bundled documentation or valid prior evidence suffices. Record decision, version, source, and limitations. Mark unavailable evidence UNVERIFIED; block only essential dependent work. Prefer native mechanisms, justify added tools or abstractions with evidence, and reuse the existing rule owner.
-
+**Execution contract:** Track each check from `PENDING` to `PROVEN` (observed outcome), `CLEARED` (evidence the condition is absent) or `UNPROVEN` (gap). Reconcile per section. Reading, delegation, self-report, exit status or tool failure alone proves no outcome.
+Honor explicit selection, intent, scope, mode, constraints and existing authority. Complete authorized work up to any required approval. Never invent or repeat an approval gate. Ask only consequential unresolved questions. If unanswered, state the exact question, blocking rule and boundary, then apply the gap verdict.
+Route by outcome. Separate deliverables by scope. Keep focused reviews read-only and distinct from broad audits. Reuse neighboring contracts and equivalent evidence without requiring other skills, artifacts or lifecycle stages. Trace requirements and decisions by original ID to owner, change, acceptance evidence and status in the response or existing artifact.
+Follow causes beyond named files. Within implementation scope, include necessary structural repairs, minimize total complexity and risk, and exclude unrelated cleanup. Scale depth by risk while preserving mandatory checks, dependencies and safety order.
+Read all applicable instructions. Retrieve selectively by evidence question. Use tools for bulk work, returning sources, coverage, exceptions and errors instead of raw logs.
+Establish applicability and actual versions. Verify version-sensitive decisions against official sources. Read primary pages for current guidance. Reuse valid matched evidence. Record decision, version, source and limits. Mark missing support `UNVERIFIED`, blocking only essential dependencies. Prefer native mechanisms and existing owners. Justify additions.
+On resumption reconcile task, authority, state and gaps. For long work give a brief handoff in the response or an authorized artifact (read-only: response only). Separate artifact readiness, verified behavior and external authority.
 
 ## Tool Routing
 
@@ -92,17 +90,17 @@ Before technical decisions, establish applicability and actual versions; verify 
 
 ## Self-Check
 
-- [ ] **Reconcile before returning.** Check item-level evidence, requirement coverage, contradictions, scope, verdict, and applicable cleanup. Correct the report or authorized artifacts. Reuse valid evidence; do not automatically rescan the repository or rerun successful commands. Repeat checks only for relevant changes, failures, or unresolved evidence. Disclose remaining gaps.
+- [ ] **Reconcile before returning.** Resolve all `PENDING`. Check coverage, contradictions, scope, cleanup and verdict/approval rules for every gap. Correct the report or authorized work. Reuse evidence matching revision, dirty changes, configuration, environment and observation window. Repeat only affected checks for changes, failures or unresolved evidence.
 
 ## Output Contract
 
-Report in the user's language, in this order; label all five fields and state each fact once. Use controlled plain language: one fact per sentence, usually under 20 words, active voice, and one term per concept, with no synonyms for verdicts, IDs, or states. Small results may use one line per field; omit empty tables and do not copy linked artifacts:
+Use the user's language and these labels in order. State each fact once in plain, consistent terms. Prefer active sentences under 20 words, one fact each. For small tasks use one line per field. Link artifacts and omit empty tables.
 
-1. **Result:** The exact skill-specific verdict token first, then the supported outcome.
-2. **Scope:** Reviewed/changed scope, exclusions, baseline, and material assumptions.
-3. **Evidence:** Skill-specific fields below; distinguish facts, inferences, and unverified claims. Link artifacts; use tables when useful.
-4. **Verification:** Checks/results, unavailable evidence, and applicable cleanup/external state.
-5. **Completion:** `Checklist: X/Y complete`; `Incomplete: None` or each `UNPROVEN` item's reason, outcome impact, and exact next action; residual risks and required decisions.
+1. **Result:** Exact skill verdict first, then supported outcome.
+2. **Scope:** Coverage, exclusions, baseline and material assumptions.
+3. **Evidence:** Skill-specific fields below. Separate facts, inferences and unverified claims.
+4. **Verification:** Checks, results, missing evidence and applicable cleanup/external state.
+5. **Completion:** `Checklist: X/Y complete` (count only `PROVEN` and `CLEARED`). `Incomplete: None` or each `UNPROVEN` reason, impact and next action. Include residual risks and required decisions.
 
 **Skill-specific evidence:** Define the domain-specific report fields here. Preserve existing required data, such as finding severity and causal evidence, acceptance traceability, measured baselines, portfolio decisions, artifact paths, or remote publication identity. Reference canonical artifacts instead of copying their contents, except when the user must approve exact content.
 ```
@@ -165,4 +163,4 @@ This template adapts [OpenAI skill-creator](https://github.com/openai/skills/blo
 
 The exact section names, checklist states, five-field report, two-field frontmatter restriction, and 200-character/200-line ceilings are repository conventions, not universal OpenAI requirements. Revisit compatibility when host contracts change; preserve useful domain checks when simplifying instructions.
 
-The [Astra skill guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) and [prompting guidance](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md#prompting-best-practices), checked on 2026-09-12, inform precise triggers, contextual loading, intent preservation, and proportionate verification. These recommendations do not remove this repository's approved checklist, self-check, or report requirements. Recheck on a relevant authoring or host-contract change.
+Checked 2026-12-12. The [Agent Skills specification](https://agentskills.io/specification) defines portable skill metadata. [OpenAI's skill guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) and [Agent Skills authoring guidance](https://agentskills.io/skill-creation/best-practices) support narrow task descriptions, conditional reading and discretion over methods. [Anthropic's evaluation guidance](https://claude.com/blog/improving-skill-creator-test-measure-and-refine-agent-skills) separates skill selection from output quality. Recheck when host loading or authoring contracts change.

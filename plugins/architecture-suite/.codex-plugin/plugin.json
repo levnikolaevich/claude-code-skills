@@ -1,7 +1,7 @@
 {
   "name": "architecture-suite",
   "version": "1.0.1",
-  "description": "Understand the system you have and choose changes with clear boundaries, tradeoffs, and recovery paths.",
+  "description": "Map the current system, compare designs, record decisions and plan safe migrations.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Architecture Suite",
-    "shortDescription": "Design systems and transitions",
-    "longDescription": "Understand the system you have and choose changes with clear boundaries, tradeoffs, and recovery paths.",
+    "shortDescription": "Map and design systems",
+    "longDescription": "Map the current system, compare designs, record decisions and plan safe migrations.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -29,7 +29,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Design the affected system boundaries."
+      "Trace the current architecture and identify the boundaries affected by this change."
     ]
   }
 }

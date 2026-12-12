@@ -50,7 +50,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CLAUDE_CODE_VERSION: 2.1.286
   CODEX_VERSION: 0.153.4
 
 jobs:
@@ -59,7 +58,6 @@ jobs:
     outputs:
       plugins: ${{ steps.plugins.outputs.plugins }}
       claude_os: ${{ steps.platforms.outputs.claude_os }}
-      windows: ${{ steps.platforms.outputs.windows }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -70,8 +68,9 @@ jobs:
         run: |
           available=$(find plugins -mindepth 2 -maxdepth 2 -type d -name evals | cut -d/ -f2 | sort)
           selected=${REQUESTED:-$available}
+          set -f
           for plugin in $selected; do
-            grep -qx "$plugin" <<<"$available" || { echo "::error::No eval suite for plugin '$plugin'"; exit 1; }
+            grep -Fxq -- "$plugin" <<<"$available" || { echo "::error::No eval suite for plugin '$plugin'"; exit 1; }
           done
           echo "plugins=$(printf '%s\n' $selected | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
       - id: platforms
@@ -79,9 +78,9 @@ jobs:
           PLATFORMS: ${{ inputs.platforms }}
         run: |
           case "$PLATFORMS" in
-            linux) echo 'claude_os=["ubuntu-latest"]' >> "$GITHUB_OUTPUT"; echo 'windows=false' >> "$GITHUB_OUTPUT" ;;
-            linux-macos) echo 'claude_os=["ubuntu-latest","macos-latest"]' >> "$GITHUB_OUTPUT"; echo 'windows=false' >> "$GITHUB_OUTPUT" ;;
-            all) echo 'claude_os=["ubuntu-latest","macos-latest"]' >> "$GITHUB_OUTPUT"; echo 'windows=true' >> "$GITHUB_OUTPUT" ;;
+            linux) echo 'claude_os=["ubuntu-latest"]' >> "$GITHUB_OUTPUT" ;;
+            linux-macos) echo 'claude_os=["ubuntu-latest","macos-latest"]' >> "$GITHUB_OUTPUT" ;;
+            all) echo 'claude_os=["ubuntu-latest","macos-latest","windows-latest"]' >> "$GITHUB_OUTPUT" ;;
           esac
 
   claude:
@@ -108,8 +107,10 @@ jobs:
           sudo apt-get update && sudo apt-get install -y bubblewrap socat
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Install Claude Code
-        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+        shell: bash
+        run: npm install --global "@anthropic-ai/claude-code@$(cat .github/claude-code-version)"
       - name: Run evals
+        shell: bash
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PLUGIN: ${{ matrix.plugin }}
@@ -119,8 +120,16 @@ jobs:
           THRESHOLD: ${{ inputs.threshold }}
           MAX_COST: ${{ inputs.max_cost_usd }}
         run: |
-          claude plugin eval "plugins/$PLUGIN" --scaffold --trust-plugin \
-            --allow-tools Bash Edit Write \
+          options=(--allow-tools Bash Edit Write)
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # Keep Windows shell-free even when the case itself asks for shell access.
+            if ! grep -Eq '^tags:.*no-shell' plugins/"$PLUGIN"/evals/*/prompt.md; then
+              echo "No no-shell cases for $PLUGIN"
+              exit 0
+            fi
+            options=(--tag no-shell --allow-tools Edit Write)
+          fi
+          claude plugin eval "plugins/$PLUGIN" --scaffold --trust-plugin "${options[@]}" \
             --runs "$RUNS" --model "$MODEL" --judge-model "$JUDGE_MODEL" \
             --threshold "$THRESHOLD" --max-cost-usd "$MAX_COST" --no-publish \
             --output-dir "eval-output/$PLUGIN" --json "eval-output/$PLUGIN/result.json"
@@ -139,63 +148,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: claude-${{ runner.os }}-${{ matrix.plugin }}
-          path: eval-output/
-          if-no-files-found: ignore
-
-  claude-windows-no-shell:
-    needs: discover
-    if: inputs.host != 'codex' && needs.discover.outputs.windows == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        plugin: ${{ fromJSON(needs.discover.outputs.plugins) }}
-    runs-on: windows-latest
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - name: Install Claude Code
-        shell: bash
-        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
-      - name: Run no-shell evals
-        shell: bash
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          PLUGIN: ${{ matrix.plugin }}
-          RUNS: ${{ inputs.runs }}
-          MODEL: ${{ inputs.model }}
-          JUDGE_MODEL: ${{ inputs.judge_model }}
-          THRESHOLD: ${{ inputs.threshold }}
-          MAX_COST: ${{ inputs.max_cost_usd }}
-        run: |
-          if ! grep -lq 'no-shell' plugins/"$PLUGIN"/evals/*/prompt.md; then
-            echo "No no-shell cases for $PLUGIN"; exit 0
-          fi
-          # Native Windows has no OS sandbox backend, so no shell tool is granted here.
-          claude plugin eval "plugins/$PLUGIN" --tag no-shell --scaffold --trust-plugin \
-            --allow-tools Edit Write \
-            --runs "$RUNS" --model "$MODEL" --judge-model "$JUDGE_MODEL" \
-            --threshold "$THRESHOLD" --max-cost-usd "$MAX_COST" --no-publish \
-            --output-dir "eval-output/$PLUGIN" --json "eval-output/$PLUGIN/result.json"
-      - name: Record provenance
-        if: always()
-        shell: pwsh
-        env:
-          PLUGIN: ${{ matrix.plugin }}
-        run: |
-          New-Item -ItemType Directory -Path "eval-output/$env:PLUGIN" -Force | Out-Null
-          $cases = @(Get-ChildItem -LiteralPath "plugins/$env:PLUGIN/evals" -Directory | Where-Object Name -ne 'results' | ForEach-Object FullName)
-          $record = [ordered]@{ schemaVersion = 1; host = 'claude'; commit = $env:GITHUB_SHA; cases = (./scripts/get-eval-provenance.ps1 -CaseDirectory $cases | ConvertFrom-Json) }
-          $record | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "eval-output/$env:PLUGIN/provenance.json" -Encoding utf8
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: claude-Windows-${{ matrix.plugin }}
           path: eval-output/
           if-no-files-found: ignore
 

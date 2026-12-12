@@ -232,12 +232,25 @@ def export_catalog(store, skus):
     Assert-Condition ($discoveryProvenance.files.Contains('plugins/engineering-foundation-suite/skills/ln-93-configuration-engineer/SKILL.md')) 'Discovery freshness must bind neighboring skill descriptions.'
     $catalogProvenance = (& (Join-Path $PSScriptRoot 'get-eval-provenance.ps1') -CaseDirectory (Join-Path $repositoryRoot 'plugins/engineering-foundation-suite/evals/ln-92-discover-container') -CatalogScope repository | ConvertFrom-Json -AsHashtable)['ln-92-discover-container']
     Assert-Condition ($catalogProvenance.files.Contains($skillPath)) 'Repository selection freshness must include competing skills from other plugins.'
+    # A report with matching hashes but an incomplete file set cannot prove current behavior.
+    $records = @{
+        'ln-41-small-fix' = @{ scope = 'plugin'; files = $provenance.files }
+        'ln-92-discover-container' = @{ scope = 'repository'; files = $discoveryProvenance.files }
+    }
+    $current = $records | ConvertTo-Json -Depth 5 -Compress |
+        pwsh -NoProfile -NonInteractive -File (Join-Path $PSScriptRoot 'get-eval-provenance.ps1') -CheckResults | ConvertFrom-Json
+    Assert-Condition ($LASTEXITCODE -eq 0 -and @($current).Count -eq 1 -and $current -eq 'ln-41-small-fix') 'Only the fully bound result should be current.'
     $negativeGrader = 'plugins/engineering-foundation-suite/evals/ln-92-discovery-unrelated-copy/graders/skill-fired.md'
     $evidence.Discovery = $true
     $evidence.SkillReads = @('ln-92-container-engineer')
     Assert-Condition (-not (Test-CaseGrader $negativeGrader $evidence).passed) 'Unwanted container skill loading must fail negative discovery.'
     $evidence.SkillReads = @()
     Assert-Condition (Test-CaseGrader $negativeGrader $evidence).passed 'Ordinary file reading must not count as skill activation.'
+    $neighborGrader = 'plugins/engineering-foundation-suite/evals/ln-92-discovery-unrelated-copy/graders/no-other-foundation.md'
+    $evidence.SkillReads = @('ln-91-engineering-baseline-builder')
+    Assert-Condition (-not (Test-CaseGrader $neighborGrader $evidence).passed) 'A neighboring foundation skill must fail the typo-only task even when the container skill never loaded.'
+    $evidence.SkillReads = @('ln-41-surgical-change-implementer')
+    Assert-Condition (Test-CaseGrader $neighborGrader $evidence).passed 'The foundation selection check must not count unrelated skill families.'
 
     Write-Host "Codex eval runner regression checks passed ($regexCount grader patterns, real graders, file mutations, paths and run errors; no model calls)."
 } finally {

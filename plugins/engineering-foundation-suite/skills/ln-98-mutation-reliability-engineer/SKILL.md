@@ -1,22 +1,19 @@
 ---
 name: ln-98-mutation-reliability-engineer
-description: "Implements transactions, idempotency and interrupted-operation recovery; not schema migration or a mandatory background-job platform."
+description: "Implements atomic writes, idempotency and recovery after interrupted operations. Excludes schema migration and general job infrastructure."
 ---
 
 # Mutation Reliability Engineer
 
 **Goal:** Deliver approved mutation reliability while preserving business effects and consumer contracts. Change only scoped operations and required integration boundaries; live replay/compensation requires explicit affected-target authority.
 
-**Execution contract:** Track every checklist item as `PENDING`, `PROVEN` with observed outcome evidence, `CLEARED` with evidence its condition is absent, or `UNPROVEN` with a gap. Reading, delegation, tool failure, zero exit status, and self-reported success are not proof. Reconcile after each section; before returning, resolve all `PENDING`, count only `PROVEN` and `CLEARED`, and apply verdict and approval rules to every gap.
-Preserve intent, scope, mode, and existing authorization. Complete authorized work before required external approval; ask only consequential unresolved choices. If nobody can answer, report the exact question and apply the skill's gap verdict without waiting or guessing. Cite any blocking instruction and unresolved boundary; never invent approval gates. Scale depth to material risk; preserve mandatory checks, dependencies, and safety order while choosing verification methods.
-Accept equivalent user or repository evidence without requiring another skill, named artifact, or full lifecycle. Preserve source requirement and decision IDs. Bind reused evidence to relevant versions, dirty changes, configuration, environment, and observation windows; invalidate only affected claims.
-Choose the primary workflow by outcome and explicit selection. Consume neighboring contracts and valid evidence without duplicating ownership or restarting audits. Split distinct deliverables by scope, not mandatory skill invocation. Broad independent assessments use audit workflows; focused domain reviews remain read-only.
-On continuation, reconcile task, authorization, state, and gaps. Return a compact continuation record for long work or update an already authorized artifact; read-only skills do not persist it. Distinguish artifact readiness, verified behavior, and external-action authority.
-Trace applicable requirements to their authoritative owner, planned or implemented change, acceptance evidence and status in the existing artifact or response; no new registry is required. Explicit constraints remain binding until an authorized deviation; risk determines priority, not permission to ignore them.
-Investigate the causal flow beyond initially named files. Within implementation authority, include structural repair needed for the outcome; minimize total complexity and risk, not changed lines. This does not authorize unrelated cleanup or mutation during review.
-Before retrieval, define the evidence question; read selectively without skipping applicable instructions. Use tools for mechanical processing; summarize bounded results, errors, coverage, and source paths, keeping full output outside context.
-Before technical decisions, establish applicability and actual versions; verify version-dependent assumptions against official documentation or specifications. Search and read primary pages for current external recommendations; snippets are not evidence. Version-matched bundled documentation or valid prior evidence suffices. Record decision, version, source, and limitations. Mark unavailable evidence UNVERIFIED; block only essential dependent work. Prefer native mechanisms, justify added tools or abstractions with evidence, and reuse the existing rule owner.
-
+**Execution contract:** Track each check from `PENDING` to `PROVEN` (observed outcome), `CLEARED` (evidence the condition is absent) or `UNPROVEN` (gap). Reconcile per section. Reading, delegation, self-report, exit status or tool failure alone proves no outcome.
+Honor explicit selection, intent, scope, mode, constraints and existing authority. Complete authorized work up to any required approval. Never invent or repeat an approval gate. Ask only consequential unresolved questions. If unanswered, state the exact question, blocking rule and boundary, then apply the gap verdict.
+Route by outcome. Separate deliverables by scope. Keep focused reviews read-only and distinct from broad audits. Reuse neighboring contracts and equivalent evidence without requiring other skills, artifacts or lifecycle stages. Trace requirements and decisions by original ID to owner, change, acceptance evidence and status in the response or existing artifact.
+Follow causes beyond named files. Within implementation scope, include necessary structural repairs, minimize total complexity and risk, and exclude unrelated cleanup. Scale depth by risk while preserving mandatory checks, dependencies and safety order.
+Read all applicable instructions. Retrieve selectively by evidence question. Use tools for bulk work, returning sources, coverage, exceptions and errors instead of raw logs.
+Establish applicability and actual versions. Verify version-sensitive decisions against official sources. Read primary pages for current guidance. Reuse valid matched evidence. Record decision, version, source and limits. Mark missing support `UNVERIFIED`, blocking only essential dependencies. Prefer native mechanisms and existing owners. Justify additions.
+On resumption reconcile task, authority, state and gaps. For long work give a brief handoff in the response or an authorized artifact (read-only: response only). Separate artifact readiness, verified behavior and external authority.
 
 ## Tool Routing
 
@@ -33,7 +30,7 @@ This workflow owns runtime atomicity, concurrency and recovery. Database lifecyc
 
 Authorization owns access predicates and their required validity window; enforce them through the operation's atomicity mechanism without redefining grants. For durable audit records, implement only the approved effect-to-record consistency contract; record contents, access and retention remain separate policy inputs.
 
-Review and explanation requests are read-only. Preparation does not authorize remote publication, deployment or shared-state mutation.
+For read-only reviews and explanations, trace existing evidence. Clear implementation and fault injection as out of scope, and disclose unverified behavior. Preparation does not authorize remote publication, deployment or shared-state mutation.
 
 ## Checklist
 
@@ -41,13 +38,13 @@ Review and explanation requests are read-only. Preparation does not authorize re
 
 - [ ] Trace dispatch, each database/file/queue/external effect and acknowledgement; identify authoritative completion evidence.
 - [ ] Define protected invariants, concurrent actors, existing retry owners and approved partial-success behavior.
-- [ ] Classify request-atomic, replayable request or durable job; prefer existing transactions/constraints before new coordination.
+- [ ] Distinguish atomic requests, replayable requests and durable jobs. Apply checks to each mechanism present. Prefer existing transactions and constraints over new coordination.
 
 ### 2. Implement recovery
 
 - [ ] Align transaction ownership with the business invariant and native isolation; use constraints/conditional writes to close demonstrated races.
 - [ ] For replayable requests, scope idempotency key and fingerprint, persist effect/result consistently, and define conflicting reuse and retention from the contract.
-- [ ] Lost commit acknowledgement or post-dispatch timeout is not rollback; resolve authoritative state before retry or compensation.
+- [ ] After a lost acknowledgement or timeout, reconcile authoritative state. Use replay to resolve uncertainty only when the contract guarantees safe replay of the same key and payload within its retention window. Otherwise keep unresolved effects unknown and never blindly retry or compensate.
 - [ ] Bound attempts, deadlines and backoff with appropriate jitter; retry only classified transient failures and replay-safe effects at one layer.
 - [ ] For durable jobs use maintained mechanisms when they fit; define claims, necessary leases, idempotent handlers, retry/poison-item handling and terminal state.
 - [ ] Checkpoint resumable work at durable boundaries; worker termination must resume without skipped/duplicated business effects.
@@ -56,8 +53,8 @@ Review and explanation requests are read-only. Preparation does not authorize re
 
 ### 3. Exercise interruption
 
-- [ ] Inject failure before effect, after effect before response and during recovery; observe authoritative final state, not just retry command success.
-- [ ] Exercise duplicate/concurrent submissions, mismatched idempotency payloads and applicable worker restart; assert business invariants.
+- [ ] Inject failure before the effect, after it but before acknowledgement, and during recovery when supported. Verify authoritative final state for each applicable window.
+- [ ] Test duplicate and concurrent submissions against business invariants. For keyed replay, verify matching requests return the prior outcome and conflicting payloads follow policy. For durable workers, verify restart.
 - [ ] Verify bounded cleanup cannot delete valid output after unknown commit; report unresolved external effects without automatic compensation.
 
 - [ ] Reconcile final changes with protected behavior, canonical owners and observed checks; update affected guidance within the authorized change and report remaining gaps.
@@ -72,16 +69,16 @@ Review and explanation requests are read-only. Preparation does not authorize re
 
 ## Self-Check
 
-- [ ] **Reconcile before returning.** Check item-level evidence, requirement coverage, contradictions, scope, verdict, and applicable cleanup. Correct the report or authorized artifacts. Reuse valid evidence; do not automatically rescan the repository or rerun successful commands. Repeat checks only for relevant changes, failures, or unresolved evidence. Disclose remaining gaps.
+- [ ] **Reconcile before returning.** Resolve all `PENDING`. Check coverage, contradictions, scope, cleanup and verdict/approval rules for every gap. Correct the report or authorized work. Reuse evidence matching revision, dirty changes, configuration, environment and observation window. Repeat only affected checks for changes, failures or unresolved evidence.
 
 ## Output Contract
 
-Report in the user's language, in this order; label all five fields and state each fact once. Use controlled plain language: one fact per sentence, usually under 20 words, active voice, and one term per concept, with no synonyms for verdicts, IDs, or states. Small results may use one line per field; omit empty tables and do not copy linked artifacts:
+Use the user's language and these labels in order. State each fact once in plain, consistent terms. Prefer active sentences under 20 words, one fact each. For small tasks use one line per field. Link artifacts and omit empty tables.
 
-1. **Result:** The exact skill-specific verdict token first, then the supported outcome.
-2. **Scope:** Reviewed/changed scope, exclusions, baseline, and material assumptions.
-3. **Evidence:** Skill-specific fields below; distinguish facts, inferences, and unverified claims. Link artifacts; use tables when useful.
-4. **Verification:** Checks/results, unavailable evidence, and applicable cleanup/external state.
-5. **Completion:** `Checklist: X/Y complete`; `Incomplete: None` or each `UNPROVEN` item's reason, outcome impact, and exact next action; residual risks and required decisions.
+1. **Result:** Exact skill verdict first, then supported outcome.
+2. **Scope:** Coverage, exclusions, baseline and material assumptions.
+3. **Evidence:** Skill-specific fields below. Separate facts, inferences and unverified claims.
+4. **Verification:** Checks, results, missing evidence and applicable cleanup/external state.
+5. **Completion:** `Checklist: X/Y complete` (count only `PROVEN` and `CLEARED`). `Incomplete: None` or each `UNPROVEN` reason, impact and next action. Include residual risks and required decisions.
 
 **Skill-specific evidence:** Invariant, effect/acknowledgement boundaries, execution model, transaction/idempotency/retry owners, interruption/concurrency evidence, unresolved effects and recovery authority.

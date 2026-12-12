@@ -1,7 +1,7 @@
 {
   "name": "delivery-suite",
   "version": "1.0.1",
-  "description": "Publish the intended changes and verify what reached the remote repository or target environment.",
+  "description": "Prepare and verify repository updates, tagged releases, deployment pipelines, rollouts and announcements.",
   "author": {
     "name": "Lev Nikolaevich",
     "email": "levnikolaevich.com@gmail.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Delivery Suite",
-    "shortDescription": "Publish and deploy work",
-    "longDescription": "Publish the intended changes and verify what reached the remote repository or target environment.",
+    "shortDescription": "Publish and deploy",
+    "longDescription": "Prepare and verify repository updates, tagged releases, deployment pipelines, rollouts and announcements.",
     "developerName": "Lev Nikolaevich",
     "websiteURL": "https://github.com/levnikolaevich/claude-code-skills",
     "category": "Productivity",
@@ -29,7 +29,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Prepare the requested publication or deployment."
+      "Check whether this change is ready for publication. Do not publish it."
     ]
   }
 }

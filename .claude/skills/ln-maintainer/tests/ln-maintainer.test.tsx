@@ -3,6 +3,7 @@ import type { On } from 'claude-code'
 
 const ROOT = '/repo'
 const SESSION = { cwd: ROOT, surface: null, isInteractive: true }
+const EVAL_COMMAND = { command: 'ln-evals', args: '', origin: { kind: 'composer' }, presentation: { columns: 120, isFullscreen: false } } as const
 const SKILL_FILE = `${ROOT}/plugins/implementation-suite/skills/ln-41-surgical-change-implementer/SKILL.md`
 const TEMPLATE = '# Template\n\n## Verdict vocabulary\n\n| Token |\n|---|\n| `DELIVERED` | x |\n| `FAIL` | x |\n\n## Change control\n'
 
@@ -17,7 +18,7 @@ type Host = {
   tree?: string[]
   files?: Record<string, string>
   dirs?: Record<string, { name: string; kind: 'file' | 'dir' }[]>
-  hashes?: Record<string, string>
+  currentCases?: string[]
 }
 
 /** Stands for the engine beneath the plugin: every host call answered from memory and recorded. */
@@ -37,23 +38,23 @@ function host(on: On, setup: Host = {}) {
     const [command, verb] = e.argv
     if (command === 'git' && verb === 'status') return done(tree.length > 1 ? (tree.shift() as string) : (tree[0] as string))
     if (command === 'git' && verb === 'rev-parse') return done('abc1234\n')
-    if (command === 'git' && verb === 'hash-object') {
-      const paths = (e.init?.stdin ?? '').trim().split('\n')
-      return done(paths.map(path => setup.hashes?.[path] ?? 'missing').join('\n') + '\n')
+    if (e.argv.includes('-CheckResults')) {
+      const records = JSON.parse(e.init?.stdin ?? '{}')
+      return done(JSON.stringify(setup.currentCases?.filter(name => records[name]?.files) ?? []))
     }
     seen.validatorRuns += 1
-    const run = setup.validator ?? { exitCode: 0, stdout: 'Validated 8 plugins', stderr: '' }
+    const run = setup.validator ?? { exitCode: 0, stdout: 'Validated', stderr: '' }
     return done(run.stdout, run.exitCode, run.stderr)
   })
   on('fs.read', ($, e) => {
-    const path = inRepository(e.path)
-    if (!(path in files)) throw new Error(`no such file: ${e.path}`)
-    return { value: files[path] }
+    const value = files[inRepository(e.path)]
+    if (value === undefined) throw new Error(`no such file: ${e.path}`)
+    return { value }
   })
   on('fs.exists', ($, e) => ({ value: inRepository(e.path) in files || inRepository(e.path) in dirs }))
-  on('fs.list', ($, e) => ({ value: (dirs[inRepository(e.path)] ?? []).map(entry => ({ ...entry, size: 0, isLink: false })) }))
+  on('fs.list', ($, e) => ({ value: (dirs[inRepository(e.path)] ?? []).map(entry => ({ ...entry, size: 0, isLink: false, mtimeMs: 1 })) }))
   on('fs.stat', () => ({ value: { kind: 'file', size: 1, mtimeMs: 1, isLink: false } }))
-  on('command.register', () => ({ value: undefined }))
+  on('command.register', ($, e) => ({ value: { command: e.name } }))
   on('ui.status', ($, e) => {
     seen.statuses.push(e.text)
     return { value: undefined }
@@ -177,9 +178,9 @@ describe('eval freshness', () => {
   })
 
   test('a result bound to unchanged files is current; a case without results is NOT RUN', async ($, on) => {
-    const seen = host(on, { dirs, files: files('h1'), hashes: { [`${CASE}/prompt.md`]: 'h1' } })
+    const seen = host(on, { dirs, files: files('h1'), currentCases: ['ln-71-read-only-boundary'] })
     await $.session.start(SESSION)
-    const answer = await $.command.run({ command: 'ln-evals' })
+    const answer = await $.command.run(EVAL_COMMAND)
     expect(seen.opened).toEqual(['ln-evals'])
     expect(answer.text).toContain('2 cases: 1 current and passing, 0 current and failing, 0 stale, 0 unbound, 1 NOT RUN')
     expect(answer.text).toContain('NOT RUN')
@@ -187,17 +188,17 @@ describe('eval freshness', () => {
   })
 
   test('a result whose case file changed is stale', async ($, on) => {
-    host(on, { dirs, files: files('h1'), hashes: { [`${CASE}/prompt.md`]: 'h2' } })
+    host(on, { dirs, files: files('h1'), currentCases: [] })
     await $.session.start(SESSION)
-    const answer = await $.command.run({ command: 'ln-evals' })
+    const answer = await $.command.run(EVAL_COMMAND)
     expect(answer.text).toContain('1 stale')
     expect(answer.text).toContain('STALE')
   })
 
   test('the pane draws the rows on terminal and desktop', async ($, on) => {
-    host(on, { dirs, files: files('h1'), hashes: { [`${CASE}/prompt.md`]: 'h1' } })
+    host(on, { dirs, files: files('h1'), currentCases: ['ln-71-read-only-boundary'] })
     await $.session.start(SESSION)
-    await $.command.run({ command: 'ln-evals' })
+    await $.command.run(EVAL_COMMAND)
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await $.ui.mount({ plugin: 'ln-maintainer', surface, component: 'Pane', requestId: 'ln-evals', props: PANE_PROPS })
       expect(await ui.find({ type: 'Text', text: /^2 cases: 1 current and passing/ })).toBeDefined()

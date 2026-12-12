@@ -1,6 +1,6 @@
 {
   "name": "engineering-foundation-suite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Configure containers, settings, authentication, permissions, error handling, diagnostics, recovery and database changes.",
   "author": {
     "name": "Lev Nikolaevich",

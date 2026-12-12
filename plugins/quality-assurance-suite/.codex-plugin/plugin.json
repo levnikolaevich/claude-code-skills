@@ -1,6 +1,6 @@
 {
   "name": "quality-assurance-suite",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Review changes, audit code, data access, architecture or documentation, and build acceptance tests.",
   "author": {
     "name": "Lev Nikolaevich",

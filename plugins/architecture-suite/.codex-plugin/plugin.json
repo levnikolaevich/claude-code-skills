@@ -1,6 +1,6 @@
 {
   "name": "architecture-suite",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Map the current system, compare designs, record decisions and plan safe migrations.",
   "author": {
     "name": "Lev Nikolaevich",

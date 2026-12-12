@@ -1,6 +1,6 @@
 {
   "name": "delivery-planning-suite",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Sequence delivery, design a risk-based test strategy or review an implementation plan without editing files.",
   "author": {
     "name": "Lev Nikolaevich",
